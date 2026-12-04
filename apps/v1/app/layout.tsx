@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import { preload } from "react-dom";
 import { League_Spartan, Poppins, Vidaloka } from "next/font/google";
 import "./globals.css";
 import { MotionRoot } from "@/components/motion-root";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { site } from "@/content/site";
+import { imageSource } from "@/lib/media";
 
 const leagueSpartan = League_Spartan({
   weight: ["400", "500", "600", "700"],
@@ -125,7 +127,18 @@ const structuredData = {
   ],
 };
 
+const headerLogo = imageSource("logo-horizontal");
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // 10 KB and above the fold on every page — worth its own request slot.
+  preload(headerLogo.fallback, {
+    as: "image",
+    type: "image/avif",
+    imageSrcSet: headerLogo.avif,
+    imageSizes: "(max-width: 720px) 128px, 168px",
+    fetchPriority: "high",
+  });
+
   return (
     <html
       lang="pt-BR"
