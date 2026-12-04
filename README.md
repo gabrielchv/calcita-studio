@@ -12,11 +12,12 @@ com dois builds independentes no mesmo repositório:
 
 ## No ar
 
-- v1: https://calcita-v1-404714657867.southamerica-east1.run.app (build anterior)
+- v1: https://calcita-v1-404714657867.southamerica-east1.run.app
 - v2: https://calcita-v2-404714657867.southamerica-east1.run.app
 
-Deploy em Cloud Run (`southamerica-east1`, São Paulo). O destino pretendido é o projeto
-`thais-calcita`; veja **Deploy** abaixo para o comando com `PROJECT=thais-calcita`.
+Rodando em Cloud Run (`southamerica-east1`, São Paulo), imagens no Artifact Registry do
+projeto `carmatch-499019`. Para mover para outro projeto, use
+`PROJECT=outro-projeto ./scripts/deploy.sh v1`.
 
 ## Rodando
 
@@ -36,15 +37,29 @@ npm run build:v2 && npm run start:v2
 
 ## Resultado medido
 
-Peso na rede com compressão, carregando a página inteira (imagens já roladas):
+Peso na rede com compressão, carregando a página inteira (imagens já roladas), medido com
+o mesmo script nos dois lados:
 
-- Home — 7,9 MB → **933 KB** (−88%), FCP 2,1 s → **0,33 s**
-- Serviços — 23,6 MB → **2,0 MB** (−91%)
-- Sobre nós — 4,8 MB → **605 KB** (−87%)
-- Processo criativo — 769 KB → **319 KB** (−59%)
+- Home — 7.886 KB → **1.067 KB** (−86%), FCP 1,76 s → **0,25 s**
+- Serviços — 23.621 KB → **2.696 KB** (−89%)
+- Sobre nós — 4.784 KB → **757 KB** (−84%)
+- Processo criativo — 769 KB → **473 KB** (−38%)
 
 A página de serviços continua sendo a mais pesada porque mostra 46 peças de portfólio;
 cada carrossel carrega só o que está à vista (`loading="lazy"` + `sizes`).
+
+## Fidelidade da v1
+
+A geometria foi medida na página ao vivo em 1440 e 1920 px e reproduzida seção por seção:
+
+- hero 1440×810 e 1920×972, imagem sangrando a viewport inteira
+- frase do manifesto em y=1026, botão 174×52 em y=1306
+- carrossel começa em 1458, “O QUE FAZEMOS” em 2016, tira de projetos em 2804
+- CTA em 3196, título em 5 linhas, rodapé em 3810
+
+Diferenças deliberadas, todas correções e não redesenho: o texto das disciplinas é
+legível (no site atual ele é creme sobre creme, invisível), o contraste dos textos
+pequenos passa em AA, e o botão do cabeçalho está em terracota.
 
 ## Estrutura
 
@@ -70,14 +85,20 @@ carrosséis do site atual; v2 usa cases, filtros e textos próprios.
 
 Cada original vira AVIF + WebP em até 5 larguras, com qualidade por camada:
 
-- `art` — pôsteres, ilustração, tipografia: AVIF q55, croma 4:4:4.
-- `photo` — AVIF q56, croma 4:2:0.
-- `texture` — AVIF q45 (fundos sempre recortados).
-- `logo` — AVIF q70 com alfa.
+- `art` — pôsteres, ilustração, tipografia: AVIF q58, croma 4:4:4.
+- `photo` — AVIF q52, croma 4:2:0.
+- `texture` — AVIF q52 (fundos sempre recortados).
+- `logo` — AVIF q72 com alfa.
 
-Nada é ampliado. O manifesto guarda dimensões, larguras e um blur de 20 px, usado só em
-imagens que preenchem o quadro. As texturas de nuvem e papel são a mesma imagem do site
-original, recomprimida — inclusive no lugar do SVG de 1,1 MB que a home carregava.
+A qualidade sobe nas larguras pequenas (baratas e exibidas perto de 1:1) e afrouxa nas
+grandes, onde o browser reduz muito mais do que o encoder remove. Effort 6 no AVIF e no
+WebP.
+
+Nada é ampliado. Não há placeholder de blur: a caixa reserva a proporção vinda do
+manifesto, então não há deslocamento, e a foto simplesmente aparece sobre o fundo —
+alt text nunca é desenhado enquanto o arquivo carrega. As texturas de nuvem, areia e
+papel são capturadas do próprio site e recomprimidas (a nuvem: 1,1 MB de SVG → 30 KB de
+AVIF).
 
 ## O que mudou na v1
 
@@ -105,7 +126,7 @@ original, recomprimida — inclusive no lugar do SVG de 1,1 MB que a home carreg
 ## Deploy
 
 ```bash
-PROJECT=thais-calcita
+PROJECT=${PROJECT:-carmatch-499019}
 REGION=southamerica-east1
 REPO=$REGION-docker.pkg.dev/$PROJECT/calcita
 

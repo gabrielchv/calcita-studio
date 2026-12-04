@@ -37,7 +37,9 @@ export function Picture({
         .join(" ")}
       style={{
         aspectRatio: plain ? undefined : String(aspect),
-        backgroundColor: source.color,
+        // Transparent marks and contained art must not sit on a sampled matte.
+        backgroundColor:
+          plain || contain || source.tier === "logo" ? undefined : source.color,
         backgroundImage:
           plain || contain || source.tier === "logo" ? undefined : `url("${source.blur}")`,
         ...(focus ? ({ "--art-focus": focus } as React.CSSProperties) : {}),
