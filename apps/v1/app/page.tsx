@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { preload } from "react-dom";
 import { Art } from "@/components/art";
 import { Gallery } from "@/components/gallery";
+import { imageSource } from "@/lib/media";
 import { cta, disciplines, homeCarousel, homeStrip, manifesto, site } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -10,70 +12,83 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
+const hero = imageSource("studio-table");
+const wordmark = imageSource("logo-full");
+
 export default function HomePage() {
+  // Hero photo and wordmark are the LCP candidates: hoist both into <head>.
+  preload(hero.fallback, {
+    as: "image",
+    type: "image/avif",
+    imageSrcSet: hero.avif,
+    imageSizes: "100vw",
+    fetchPriority: "high",
+  });
+  preload(wordmark.fallback, {
+    as: "image",
+    type: "image/avif",
+    imageSrcSet: wordmark.avif,
+    imageSizes: "(max-width: 720px) 90vw, 1600px",
+    fetchPriority: "high",
+  });
+
   return (
     <main id="main">
-      {/* Hero: full-bleed studio photo with the wordmark over it. */}
       <section className="hero" aria-label="Calcita Studio">
-        <div className="hero__media">
-          <Art
-            id="studio-table"
-            alt=""
-            priority
-            sizes="100vw"
-            className="hero__photo"
-            focus="50% 45%"
-          />
-        </div>
+        <Art
+          id="studio-table"
+          alt=""
+          priority
+          sizes="100vw"
+          focus="50% 42%"
+          className="hero__photo"
+        />
         <div className="hero__mark">
           <Art
             id="logo-full"
             alt="Calcita Studio — estúdio criativo"
-            plain
+            contain
             priority
-            sizes="(max-width: 720px) 92vw, 1100px"
+            sizes="(max-width: 720px) 90vw, 1600px"
+            className="hero__logo"
           />
         </div>
       </section>
 
-      {/* Manifesto on the cloud texture */}
-      <section className="band band--pink manifesto">
-        <div className="shell manifesto__inner">
-          <h1 className="display manifesto__quote" data-reveal>
-            {manifesto}
+      {/* Clouds only behind the manifesto, exactly where the live site has them. */}
+      <section className="band band--clouds manifesto" aria-labelledby="manifesto">
+        <div className="manifesto__inner">
+          <h1 id="manifesto" className="display manifesto__quote">
+            “{manifesto}”
           </h1>
-          <Link className="btn" href="/sobre-nos" data-reveal>
+          <Link className="btn" href="/sobre-nos">
             Sobre nós
           </Link>
         </div>
       </section>
 
-      {/* Photo carousel */}
-      <section className="band band--pink strip" aria-label="Do estúdio">
-        <div className="shell">
-          <Gallery
-            items={homeCarousel}
-            label="Fotografias do estúdio e dos projetos"
-            sizes="(max-width: 560px) 88vw, (max-width: 900px) 78vw, 33vw"
-          />
-        </div>
+      <section className="band band--cream stage-band" aria-label="Fotografias do estúdio">
+        <Gallery
+          items={homeCarousel}
+          label="Fotografias do estúdio e dos projetos"
+          variant="stage"
+          arrows
+          dots={false}
+          priorityCount={3}
+          sizes="(max-width: 720px) 100vw, 33vw"
+        />
       </section>
 
-      {/* O que fazemos */}
-      <section className="band band--pink what" aria-labelledby="what-title">
+      <section className="band band--cream what" aria-labelledby="what-title">
         <div className="shell">
-          <header className="what__head">
-            <h2 id="what-title" className="display display--xl" data-reveal>
-              O que fazemos
-            </h2>
-            <p className="what__sub" data-reveal>
-              Concebemos narrativas visuais que conectam marcas e pessoas.
-            </p>
-          </header>
+          <h2 id="what-title" className="display what__title">
+            O que fazemos
+          </h2>
+          <p className="what__sub">Concebemos narrativas visuais que conectam marcas e pessoas.</p>
 
           <ul className="disciplines">
             {disciplines.map((discipline) => (
-              <li className="discipline" key={discipline.slug} data-reveal>
+              <li className="discipline" key={discipline.slug}>
                 <div className="discipline__media">
                   <Art
                     id={discipline.image}
@@ -90,39 +105,24 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Projects strip */}
-      <section className="band band--pink strip" aria-labelledby="projects-title">
-        <div className="shell">
-          <div className="strip__head">
-            <h2 id="projects-title" className="eyebrow">
-              Portfólio
-            </h2>
-            <Link className="eyebrow eyebrow--terra" href="/servicos">
-              Ver todos os projetos →
-            </Link>
-          </div>
-          <ul className="strip__track">
-            {homeStrip.map((item) => (
-              <li className="strip__item" key={item.id}>
-                <Link href="/servicos" aria-label={item.alt}>
-                  <Art id={item.id} alt="" ratio={1} sizes="(max-width: 720px) 30vw, 140px" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <section className="band band--cream strip-band" aria-label="Trabalhos recentes">
+        <Gallery
+          items={homeStrip}
+          label="Trabalhos recentes"
+          variant="strip"
+          arrows
+          dots={false}
+          sizes="(max-width: 720px) 40vw, 12vw"
+        />
       </section>
 
-      {/* CTA */}
       <section className="band band--cream cta" aria-labelledby="cta-title">
-        <div className="shell cta__inner">
-          <p className="eyebrow" data-reveal>
-            Trabalhe conosco
-          </p>
-          <h2 id="cta-title" className="display display--xl cta__title" data-reveal>
+        <div className="cta__inner">
+          <p className="cta__eyebrow">Trabalhe conosco</p>
+          <h2 id="cta-title" className="cta__title">
             {cta.home}
           </h2>
-          <Link className="btn" href="/processo-criativo" data-reveal>
+          <Link className="btn cta__btn" href="/processo-criativo">
             Processo criativo
           </Link>
         </div>

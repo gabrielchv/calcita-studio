@@ -15,6 +15,8 @@ export const assets = [
   { id: "sky", src: "pexels-anastasia-prideina-3093791-7744252.jpg", tier: "texture" },
   { id: "paper", src: "Cases-site-final-31.jpg", tier: "texture" },
   { id: "pattern", src: "Cases-site-final-37-1.jpg", tier: "texture" },
+  { id: "clouds", src: "clouds-band.png", tier: "texture" },
+  { id: "sand", src: "Fundo-Sobre-nos.jpg", tier: "texture" },
 
   // ---- Editorial photography --------------------------------------------
   { id: "duo-room", src: "202620227_Ensaio_Calcita00445.jpg", tier: "photo" },
@@ -95,6 +97,15 @@ export const assets = [
   { id: "calcita-poster", src: "Cases-site-final-33.jpg", tier: "photo" },
   { id: "ed-01", src: "FOTO-1-1.jpg", tier: "art" },
   { id: "ed-06", src: "FOTO-06-1.jpg", tier: "art" },
+
+  // ---- Home thumbnail strip (same ten pieces the live site cycles) --------
+  { id: "st-09", src: "Cases-site-final-09.jpg", tier: "photo" },
+  { id: "st-06", src: "FOTO-06-2.jpg", tier: "photo" },
+  { id: "st-04", src: "FOTO-04-2.jpg", tier: "photo" },
+  { id: "st-53", src: "Cases-site-final-53.jpg", tier: "photo" },
+  { id: "st-37", src: "Cases-site-final-37.jpg", tier: "photo" },
+  { id: "st-08", src: "FOTO-08-2.jpg", tier: "photo" },
+  { id: "st-09b", src: "FOTO-09-2.jpg", tier: "photo" },
 ];
 
 export const widthsFor = (tier) =>
@@ -110,8 +121,20 @@ export const widthsFor = (tier) =>
 // half the size of the same file at q=68 with no visible loss at 1x/2x.
 export const qualityFor = (tier) =>
   ({
-    art: { avif: 55, webp: 84 },
-    photo: { avif: 56, webp: 78 },
-    texture: { avif: 45, webp: 65 },
-    logo: { avif: 70, webp: 90 },
+    art: { avif: 58, webp: 88, boost: 10 },
+    photo: { avif: 52, webp: 80, boost: 10 },
+    texture: { avif: 52, webp: 76, boost: 6 },
+    logo: { avif: 72, webp: 92, boost: 4 },
   })[tier];
+
+/**
+ * Quality rises at small widths (cheap, and displayed closest to 1:1) and
+ * leans out at large widths, where the browser downscales far more than the
+ * encoder removes. `boost` is the extra quality points at the narrowest width.
+ */
+export const qualityAt = (tier, width, maxWidth) => {
+  const q = qualityFor(tier);
+  const t = maxWidth > width ? 1 - width / maxWidth : 0;
+  const lift = Math.round((q.boost ?? 0) * t);
+  return { avif: Math.min(80, q.avif + lift), webp: Math.min(95, q.webp + lift) };
+};

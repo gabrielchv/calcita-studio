@@ -37,42 +37,42 @@ export const homeCarousel: Photo[] = [
     alt: "Retrato de uma mulher segurando um buquê de flores vermelhas diante do mar, com o rosto parcialmente escondido.",
   },
   {
-    id: "ck-53",
-    alt: "Cartaz da Cari Kulture colado em uma parede de rua, com ilustração em linha e uma pessoa passando ao fundo.",
-  },
-  {
-    id: "d-art",
-    alt: "Mesa de cenografia montada em um pátio: poltrona rosa, tapete persa, louças sobrepostas, flores e uma mala de couro.",
-  },
-  {
-    id: "ed-06",
-    alt: "Papelaria da She Wolf sobre uma pintura de paisagem italiana, com cartões e o logotipo da marca.",
-  },
-  {
     id: "garimpa-hands",
     alt: "Mãos segurando uma taça e um cacho de uvas sobre uma toalha de crochê, ao lado de uma mesa posta.",
+  },
+  {
+    id: "ck-53",
+    alt: "Cartaz da Cari Kulture colado em uma parede de rua, com ilustração em linha e uma pessoa passando ao fundo.",
   },
   {
     id: "cb-36",
     alt: "Cartaz da Cali Break com o sol se pondo atrás de palmeiras, ônibus em linha e tipografia branca.",
   },
   {
-    id: "fg-2",
-    alt: "Mesa de café da manhã ao ar livre com toalha de crochê, frutas, bolos e plantas tropicais.",
+    id: "tm-10",
+    alt: "Cartaz da Tercer Mundo com um músico tocando cuíca entre plantas, em amarelo, verde e roxo.",
+  },
+  {
+    id: "ed-06",
+    alt: "Papelaria da She Wolf sobre uma pintura de paisagem italiana, com cartões e o logotipo da marca.",
+  },
+  {
+    id: "garimpa-stickers",
+    alt: "Cartões e adesivos da Feira Garimpa sobre uma toalha de crochê, ao lado de uvas e uma taça.",
   },
 ];
 
 export const homeStrip: Photo[] = [
-  { id: "sw-26", alt: "Cartaz lilás da She Wolf com a Medusa ilustrada em linha." },
-  { id: "cc-01", alt: "Folha de stickers da Cali Cultural com sol, palmeiras e ônibus." },
-  { id: "cb-46", alt: "Cartaz da Cali Break 26 com palmeiras, ônibus amarelo e o selo 10 anos." },
-  { id: "ck-48", alt: "Ilustração da Cari Kulture com personagens, arco-íris e grade urbana." },
-  { id: "tm-12", alt: "Cartaz da Tercer Mundo colado em uma parede de concreto, com ilustração tropical." },
-  { id: "ne-43", alt: "Camiseta branca com a estampa tipográfica circular Com calma e sem demora." },
-  { id: "fg-6", alt: "Cartaz da Feira Garimpa com a frase Te vejo na Garimpa em tipografia serifada." },
+  { id: "beach-flowers", alt: "Retrato de uma mulher segurando um buquê de flores vermelhas diante do mar." },
+  { id: "st-06", alt: "Camiseta branca com estampa tipográfica circular, pendurada contra um fundo neutro." },
+  { id: "st-04", alt: "Cartaz da Tercer Mundo colado em uma parede, com ilustração tropical em cores chapadas." },
+  { id: "st-53", alt: "Cartaz da Cari Kulture em uma parede de rua, com ilustração em linha." },
+  { id: "st-37", alt: "Padrão ilustrado da Calcita com serpentes, estrelas e tipografia solta em vermelho." },
+  { id: "st-08", alt: "Camiseta verde com estampa da Cali Break pendurada por um cabide contra fundo azul." },
+  { id: "st-09b", alt: "Camiseta verde com a frase Vida simples, pensamento elevado em tipografia clara." },
   { id: "calcita-poster", alt: "Cartaz da Calcita Studio em papel texturizado, com tipografia desenhada." },
-  { id: "pattern", alt: "Padrão ilustrado da Calcita com serpentes, estrelas e tipografia solta." },
-  { id: "duo-room", alt: "Juliana e Thais sentadas a uma mesa de mármore sob um quadro antigo, com um gato deitado." },
+  { id: "st-09", alt: "Cartaz ilustrado com uma figura em um barco, em amarelo, verde e azul." },
+  { id: "cb-45", alt: "Camiseta verde-oliva com estampa da Cali Break pendurada por um cabide." },
 ];
 
 export type Discipline = {

@@ -16,7 +16,7 @@ import { mkdir, readFile, writeFile, rm, stat, link, copyFile } from "node:fs/pr
 import { existsSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
-import { assets, qualityFor, widthsFor } from "./assets.mjs";
+import { assets, qualityAt, widthsFor } from "./assets.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const SRC = path.join(ROOT, "assets", "originals");
@@ -65,10 +65,12 @@ async function buildOne(asset) {
     .filter((w) => w < meta.width)
     .concat(meta.width);
   const widths = [...new Set(target)].sort((a, b) => a - b);
-  const q = qualityFor(asset.tier);
+  const maxWidth = widths.at(-1);
+  const crisp = asset.tier === "art" || asset.tier === "logo";
 
   await Promise.all(
     widths.flatMap((w) => {
+      const q = qualityAt(asset.tier, w, maxWidth);
       const base = sharp(input).resize({
         width: w,
         withoutEnlargement: true,
@@ -78,13 +80,13 @@ async function buildOne(asset) {
         .clone()
         .avif({
           quality: q.avif,
-          effort: 4,
-          chromaSubsampling: asset.tier === "art" || asset.tier === "logo" ? "4:4:4" : "4:2:0",
+          effort: 6,
+          chromaSubsampling: crisp ? "4:4:4" : "4:2:0",
         })
         .toFile(path.join(dir, `${asset.id}-${w}.avif`));
       const webp = base
         .clone()
-        .webp({ quality: q.webp, effort: 5, smartSubsample: true })
+        .webp({ quality: q.webp, effort: 6, smartSubsample: true })
         .toFile(path.join(dir, `${asset.id}-${w}.webp`));
       return [avif, webp];
     }),

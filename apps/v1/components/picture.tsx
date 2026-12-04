@@ -14,8 +14,12 @@ type PictureProps = {
 
 /**
  * Presentational `<picture>` with AVIF → WebP → fallback.
- * Pure and client-safe: callers pass a serialisable `PictureSource`, so no
- * image manifest has to ship in the client bundle.
+ *
+ * Deliberately no blur or colour placeholder: the box reserves its aspect ratio
+ * from the manifest, so nothing shifts, and the photograph simply appears over
+ * the page background. Alt text is hidden from sighted users while an image
+ * loads (`.art img { color: transparent }`), so a half-loaded grid never reads
+ * as a wall of file names.
  */
 export function Picture({
   source,
@@ -37,10 +41,6 @@ export function Picture({
         .join(" ")}
       style={{
         aspectRatio: plain ? undefined : String(aspect),
-        // Logos and transparent marks must not sit on their sampled matte.
-        backgroundColor: plain || source.tier === "logo" ? undefined : source.color,
-        backgroundImage:
-          plain || contain || source.tier === "logo" ? undefined : `url("${source.blur}")`,
         ...(focus ? ({ "--art-focus": focus } as React.CSSProperties) : {}),
       }}
     >
