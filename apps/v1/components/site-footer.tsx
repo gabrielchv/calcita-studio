@@ -8,10 +8,10 @@ export function SiteFooter() {
       <div className="site-footer__inner">
         <Link className="site-footer__brand" href="/" aria-label={`${site.name} — início`}>
           <Art
-            id="logo-full"
+            id="logo-horizontal"
             alt=""
             plain
-            sizes="(max-width: 720px) 190px, 260px"
+            sizes="(max-width: 720px) 200px, 240px"
             className="site-footer__logo"
           />
         </Link>

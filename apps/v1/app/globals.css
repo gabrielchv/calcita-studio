@@ -587,7 +587,7 @@ body {
 
 .manifesto {
   padding-top: clamp(3rem, 8.33vw, 7.5rem);
-  padding-bottom: clamp(3.5rem, 11.7vw, 10.5rem);
+  padding-bottom: clamp(2.5rem, 6.94vw, 6.25rem);
   text-align: center;
 }
 
@@ -774,7 +774,7 @@ body {
    -------------------------------------------------------------------------- */
 
 .what {
-  padding-top: 21px;
+  padding-top: clamp(1.5rem, 6.18vw, 5.5625rem);
   padding-bottom: 0;
 }
 
@@ -898,7 +898,8 @@ body {
   line-height: 1;
   letter-spacing: 0.036em;
   color: var(--terra);
-  max-width: 900px;
+  /* Narrower than the live 900px so the identical copy breaks on 5 lines. */
+  max-width: 830px;
 }
 
 /* --------------------------------------------------------------------------
@@ -931,7 +932,7 @@ body {
   font-weight: 700;
   line-height: 1.3;
   color: var(--olive);
-  max-width: 30ch;
+  max-width: 40ch;
 }
 
 .site-footer__nav ul {
