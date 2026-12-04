@@ -14,6 +14,8 @@ async function measure(url, viewport) {
   const ctx = await browser.newContext({ viewport, isMobile: viewport.width < 600 });
   const page = await ctx.newPage();
   const seen = new Map();
+  // URL -> resourceType, so preloads (initiatorType "link") are classified right.
+  const kind = new Map();
 
   page.on("response", async (res) => {
     const req = res.request();
@@ -25,6 +27,7 @@ async function measure(url, viewport) {
       size = buf.length;
     } catch {}
     const key = res.url();
+    kind.set(key, type);
     const prev = seen.get(key);
     const entry = { size, type, status: res.status(), encoding: headers["content-encoding"] || "identity" };
     if (!prev || prev.size < size) seen.set(key, entry);
@@ -43,16 +46,22 @@ async function measure(url, viewport) {
   await page.waitForTimeout(600);
 
   // Wire bytes: what the browser actually downloaded (post-compression).
-  const wire = await page.evaluate(() => {
-    const by = {};
-    for (const e of performance.getEntriesByType("resource")) {
-      const t = e.initiatorType;
-      by[t] = (by[t] || 0) + (e.transferSize || 0);
-    }
-    const nav = performance.getEntriesByType("navigation")[0];
-    by.document = (by.document || 0) + (nav ? nav.transferSize || 0 : 0);
-    return by;
-  });
+  const entries = await page.evaluate(() =>
+    performance.getEntriesByType("resource").map((e) => ({
+      url: e.name,
+      initiator: e.initiatorType,
+      bytes: e.transferSize || 0,
+    })),
+  );
+  const wire = {};
+  for (const e of entries) {
+    const t = kind.get(e.url) || e.initiator;
+    wire[t] = (wire[t] || 0) + e.bytes;
+  }
+  const navBytes = await page.evaluate(
+    () => performance.getEntriesByType("navigation")[0]?.transferSize || 0,
+  );
+  wire.document = (wire.document || 0) + navBytes;
 
   const buckets = {};
   let total = 0;
@@ -94,8 +103,8 @@ async function measure(url, viewport) {
   return {
     wire: kb(wireTotal),
     wireJs: kb(wire.script),
-    wireCss: kb(wire.link),
-    wireImg: kb(wire.img),
+    wireCss: kb(wire.stylesheet),
+    wireImg: kb(wire.image),
     wireFont: kb(wire.font || wire.other),
     label: url.replace(/^https?:\/\//, "").replace(/\/$/, ""),
     vp: `${viewport.width}px`,
