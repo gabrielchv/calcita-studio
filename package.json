@@ -1,0 +1,23 @@
+{
+  "name": "calcita-studio",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "images": "node scripts/optimize-images.mjs",
+    "brand": "node scripts/generate-brand.mjs",
+    "dev:v1": "npm run dev -w @calcita/v1",
+    "dev:v2": "npm run dev -w @calcita/v2",
+    "build:v1": "npm run build -w @calcita/v1",
+    "build:v2": "npm run build -w @calcita/v2",
+    "start:v1": "npm run start -w @calcita/v1",
+    "start:v2": "npm run start -w @calcita/v2",
+    "shoot": "node scripts/shoot.mjs",
+    "measure": "node scripts/measure.mjs",
+    "verify": "node scripts/verify-ui.mjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  }
+}

@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+.DS_Store
+*.log
+.research/shots/
+.research/sheets/
+.research/original-shots/
+.playwright-mcp/
+next-env.d.ts
+*.tsbuildinfo
+
+# Local screenshot evidence
+.research/*-shots/
+.research/shot-*

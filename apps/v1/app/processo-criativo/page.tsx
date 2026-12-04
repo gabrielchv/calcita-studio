@@ -1,0 +1,56 @@
+import type { Metadata } from "next";
+import { Art } from "@/components/art";
+import { processClose, processIntro, processSteps, site } from "@/content/site";
+
+export const metadata: Metadata = {
+  title: "Processo criativo",
+  description:
+    "Imersão, criação e refinamento: como a Calcita Studio transforma ideias em experiências visuais que impactam e ressoam com autenticidade.",
+  alternates: { canonical: "/processo-criativo" },
+};
+
+export default function ProcessPage() {
+  return (
+    <main id="main">
+      <section className="process-hero" aria-labelledby="process-title">
+        <div className="shell">
+          <header className="process-hero__head">
+            <h1 id="process-title" className="display display--xl process-hero__title">
+              Processo criativo
+            </h1>
+            <p className="process-hero__intro">{processIntro}</p>
+          </header>
+
+          <ol className="process-steps">
+            {processSteps.map((step) => (
+              <li className="process-card" key={step.title} data-reveal>
+                <Art id="star" alt="" plain sizes="84px" className="process-card__star" />
+                <h2 className="process-card__title">{step.title}</h2>
+                <p>{step.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="process-close" aria-labelledby="close-title">
+        <div className="shell process-close__inner">
+          <h2 id="close-title" className="sr-only">
+            Vamos começar
+          </h2>
+          {processClose.map((line) => (
+            <p key={line.slice(0, 18)}>{line}</p>
+          ))}
+          <a
+            className="btn btn--cream"
+            href={site.whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Solicite um orçamento exclusivo
+          </a>
+        </div>
+      </section>
+    </main>
+  );
+}
