@@ -3,11 +3,10 @@
  *   node scripts/verify-ui.mjs [baseUrl]
  * Exits non-zero when an assertion fails.
  */
-import pw from "/home/gazerah/.npm/_npx/9833c18b2d85bc59/node_modules/playwright/index.js";
+import { chromium } from "./pw.mjs";
 import path from "node:path";
 import { mkdir } from "node:fs/promises";
 
-const { chromium } = pw;
 const BASE = process.argv[2] || "http://127.0.0.1:4321";
 const OUT = path.resolve(import.meta.dirname, "..", ".research", "shots");
 await mkdir(OUT, { recursive: true });

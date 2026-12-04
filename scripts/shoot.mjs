@@ -4,8 +4,8 @@
  * Writes PNGs to .research/shots/ and prints console errors plus a
  * size/contrast summary for the reviewer.
  */
-import pw from "/home/gazerah/.npm/_npx/9833c18b2d85bc59/node_modules/playwright/index.js";
-const { chromium } = pw;
+import { chromium } from "./pw.mjs";
+
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 

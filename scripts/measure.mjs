@@ -2,8 +2,8 @@
  * Transfer-weight report per page: HTML, CSS, JS, images, fonts.
  *   node scripts/measure.mjs <baseUrl> [label]
  */
-import pw from "/home/gazerah/.npm/_npx/9833c18b2d85bc59/node_modules/playwright/index.js";
-const { chromium } = pw;
+import { chromium } from "./pw.mjs";
+
 
 const BASE = process.argv[2];
 const LABEL = process.argv[3] || BASE;

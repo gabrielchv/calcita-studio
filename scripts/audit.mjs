@@ -6,9 +6,8 @@
  * names, lang, metadata length, canonical, OG image, JSON-LD, heading order,
  * horizontal overflow at 390px, and that images are served as AVIF/WebP.
  */
-import pw from "/home/gazerah/.npm/_npx/9833c18b2d85bc59/node_modules/playwright/index.js";
+import { chromium } from "./pw.mjs";
 
-const { chromium } = pw;
 const BASE = process.argv[2] || "http://127.0.0.1:3000";
 const PATHS = process.argv.slice(3).length
   ? process.argv.slice(3)

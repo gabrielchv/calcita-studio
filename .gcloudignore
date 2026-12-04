@@ -1,0 +1,11 @@
+.git
+.gitignore
+.gcloudignore
+.research
+.playwright-mcp
+node_modules
+**/node_modules
+.next
+**/.next
+**/*.log
+**/*.tsbuildinfo

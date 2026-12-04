@@ -1,0 +1,27 @@
+# Cloud Build definition for both apps.
+#
+#   gcloud builds submit --project carmatch-499019 --region southamerica-east1 \
+#     --config cloudbuild.yaml \
+#     --substitutions=_APP=v1,_IMAGE=southamerica-east1-docker.pkg.dev/carmatch-499019/calcita/v1:latest .
+#
+# The image tag doubles as the default, so a bare submit builds v1.
+substitutions:
+  _APP: v1
+  _IMAGE: southamerica-east1-docker.pkg.dev/carmatch-499019/calcita/v1:latest
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --build-arg
+      - APP=${_APP}
+      - -t
+      - ${_IMAGE}
+      - .
+
+images:
+  - ${_IMAGE}
+
+options:
+  machineType: E2_HIGHCPU_8
+  logging: CLOUD_LOGGING_ONLY
