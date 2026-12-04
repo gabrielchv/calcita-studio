@@ -12,11 +12,11 @@ com dois builds independentes no mesmo repositório:
 
 ## No ar
 
-- v1: https://calcita-v1-404714657867.southamerica-east1.run.app
+- v1: https://calcita-v1-404714657867.southamerica-east1.run.app (build anterior)
 - v2: https://calcita-v2-404714657867.southamerica-east1.run.app
 
-Ambos rodam no Cloud Run (`southamerica-east1`, São Paulo), com imagens no Artifact
-Registry do projeto `carmatch-499019`.
+Deploy em Cloud Run (`southamerica-east1`, São Paulo). O destino pretendido é o projeto
+`thais-calcita`; veja **Deploy** abaixo para o comando com `PROJECT=thais-calcita`.
 
 ## Rodando
 
@@ -105,17 +105,23 @@ original, recomprimida — inclusive no lugar do SVG de 1,1 MB que a home carreg
 ## Deploy
 
 ```bash
-gcloud builds submit --project carmatch-499019 --region southamerica-east1 \
-  --config cloudbuild.yaml \
-  --substitutions=_APP=v1,_IMAGE=southamerica-east1-docker.pkg.dev/carmatch-499019/calcita/v1:latest .
+PROJECT=thais-calcita
+REGION=southamerica-east1
+REPO=$REGION-docker.pkg.dev/$PROJECT/calcita
 
-gcloud run deploy calcita-v1 --project carmatch-499019 --region southamerica-east1 \
-  --image southamerica-east1-docker.pkg.dev/carmatch-499019/calcita/v1:latest \
-  --port 8080 --allow-unauthenticated --memory 512Mi --cpu 1
+gcloud builds submit --project $PROJECT --region $REGION --config cloudbuild.yaml \
+  --substitutions=_APP=v1,_IMAGE=$REPO/v1:latest .
+
+gcloud run deploy calcita-v1 --project $PROJECT --region $REGION \
+  --image $REPO/v1:latest --port 8080 --allow-unauthenticated \
+  --memory 512Mi --cpu 1 --max-instances 4
 ```
 
 Troque `_APP`/`v1` por `v2` para o segundo serviço. O build é multi-stage: `npm ci`,
 `next build` com `output: "standalone"`, e a imagem final roda só o servidor Node.
+
+O projeto precisa de billing ativo e das APIs `run`, `cloudbuild` e `artifactregistry`
+habilitadas antes do primeiro deploy.
 
 ## Verificação
 
