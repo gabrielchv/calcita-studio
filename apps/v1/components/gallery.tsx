@@ -10,25 +10,29 @@ type GalleryProps = {
   sizes?: string;
   caption?: string;
   variant?: "stage" | "strip" | "case";
-  /** Side chevrons. Off for the case carousels, which use dots only. */
+  /** Chevrons. Off for the case carousels, which use dots only. */
   arrows?: boolean;
-  /** Page dots. Hidden on the home stage at desktop, like the live site. */
-  dots?: boolean;
+  /** Dots: "slides" gives one per image, as the live case carousels do. */
+  dots?: false | "slides";
   /** How many leading images load eagerly (first paint). */
   priorityCount?: number;
-  /** Advance a whole page (home) or a single slide, one dot per image (cases). */
-  stepBy?: "page" | "slide";
+  /** Autoplay interval in ms. 0 disables it. */
+  autoplay?: number;
+  /** Transition duration in ms. */
+  speed?: number;
 };
 
 /**
- * Scroll-snap carousel with real pagination.
+ * Carousel that behaves like the live site's Swiper:
+ * `slidesPerView` comes from the stylesheet, `slidesPerGroup: 1`, seamless
+ * `loop`, autoplay (3000 ms on the home stage and case rows, 1500 ms on the
+ * strip), arrows, and dots on the case rows only.
  *
- * The track is a native horizontal scroller, so touch and trackpad work with
- * no JS. Arrows and dots move by whole pages, and the current page is derived
- * from scroll position by picking the nearest page anchor — which keeps the
- * arrows and dots in agreement at every width. (The previous version divided a
- * slide index by the page size, so page two was unreachable and the second dot
- * highlighted the third.)
+ * Motion is a transform on a flex track with a tail of cloned slides, so the
+ * wrap is seamless rather than a rewind. Pointer events add drag on touch and
+ * mouse; arrows, dots and arrow keys do the same. Autoplay stops for good on any
+ * manual interaction (`disableOnInteraction`), is skipped under
+ * `prefers-reduced-motion`, and pauses while off screen or when the tab hides.
  */
 export function Gallery({
   items,
@@ -39,198 +43,256 @@ export function Gallery({
   arrows = true,
   dots = false,
   priorityCount = 0,
-  stepBy = "page",
+  autoplay = 0,
+  speed = 500,
 }: GalleryProps) {
+  const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const [page, setPage] = useState(0);
-  const [pages, setPages] = useState(1);
-  const [atStart, setAtStart] = useState(true);
-  const [atEnd, setAtEnd] = useState(false);
-  // Slides visible at once, and whether we have measured yet — the dot count
-  // depends on it, so nothing is rendered until the real width is known.
+
   const [perView, setPerView] = useState(1);
-  const [measured, setMeasured] = useState(false);
+  const [index, setIndex] = useState(0);
+  const [step, setStep] = useState(0);
+  const [instant, setInstant] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [dragX, setDragX] = useState(0);
+  const [autoplayOn, setAutoplayOn] = useState(autoplay > 0);
+  const [inView, setInView] = useState(true);
 
-  const metrics = useCallback(() => {
+  // Trailing clones make the last → first step seamless.
+  const clones = Math.max(1, perView);
+  const slides = [...items, ...items.slice(0, clones)];
+  const total = items.length;
+  const last = total - 1;
+
+  const measure = useCallback(() => {
     const track = trackRef.current;
-    if (!track) return null;
+    if (!track) return;
     const first = track.querySelector<HTMLElement>("[data-slide]");
-    if (!first) return null;
+    if (!first) return;
     const gap = parseFloat(getComputedStyle(track).columnGap || "0") || 0;
-    const step = first.getBoundingClientRect().width + gap;
-    if (step <= 0) return null;
-    const padLeft = parseFloat(getComputedStyle(track).paddingLeft || "0") || 0;
-    const perView = Math.max(1, Math.round((track.clientWidth + gap) / step));
-    const count = Math.max(1, Math.ceil(items.length / perView));
-    return { track, step, perView, pages: count, padLeft };
-  }, [items.length]);
-
-  /** The last page aligns with the final slides instead of overshooting. */
-  const anchorFor = useCallback(
-    (index: number, step: number, perView: number, pageCount: number) => {
-      const maxSlideStart = Math.max(0, items.length - perView);
-      const slide = index >= pageCount - 1 ? maxSlideStart : index * perView;
-      return slide * step;
-    },
-    [items.length],
-  );
-
-  /**
-   * Distinct scroll positions. Stepping one slide at a time cannot pass the
-   * last window start (items − perView), so a 7-image gallery showing 3 at a
-   * time has 5 positions, not 7 — dots past that would all clamp to the end
-   * and appear dead.
-   */
-  const steps =
-    stepBy === "slide" ? Math.max(1, items.length - perView + 1) : pages;
-
-  const anchorAt = useCallback(
-    (index: number, m: NonNullable<ReturnType<typeof metrics>>) =>
-      stepBy === "slide"
-        ? Math.min(index, Math.max(0, items.length - m.perView)) * m.step
-        : anchorFor(index, m.step, m.perView, m.pages),
-    [anchorFor, items.length, stepBy],
-  );
-
-  const sync = useCallback(() => {
-    const m = metrics();
-    if (!m) return;
-    const maxScroll = Math.max(0, m.track.scrollWidth - m.track.clientWidth);
-    const count =
-      stepBy === "slide" ? Math.max(1, items.length - m.perView + 1) : m.pages;
-    let nearest = 0;
-    let best = Infinity;
-    for (let i = 0; i < count; i += 1) {
-      const distance = Math.abs(m.track.scrollLeft - anchorAt(i, m));
-      if (distance < best) {
-        best = distance;
-        nearest = i;
-      }
-    }
-    setPages(m.pages);
-    setPerView(m.perView);
-    setMeasured(true);
-    setPage(nearest);
-    setAtStart(m.track.scrollLeft <= m.padLeft + 12);
-    setAtEnd(m.track.scrollLeft >= maxScroll - 12);
-  }, [anchorAt, items.length, metrics, stepBy]);
+    const width = first.getBoundingClientRect().width;
+    if (width <= 0) return;
+    setStep(width + gap);
+    setPerView(Math.max(1, Math.round((track.clientWidth + gap) / (width + gap))));
+  }, []);
 
   useEffect(() => {
-    const m = metrics();
-    if (!m) return;
-    sync();
+    measure();
+    const el = trackRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [measure]);
 
-    let frame = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(sync);
-    };
-    m.track.addEventListener("scroll", onScroll, { passive: true });
+  // Pause while off screen — no point animating what nobody sees.
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
+      rootMargin: "200px",
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
-    const ro = new ResizeObserver(sync);
-    ro.observe(m.track);
+  const goTo = useCallback((next: number) => {
+    setInstant(false);
+    setIndex(next);
+  }, []);
 
-    return () => {
-      cancelAnimationFrame(frame);
-      m.track.removeEventListener("scroll", onScroll);
-      ro.disconnect();
-    };
-  }, [metrics, sync]);
+  const nextSlide = useCallback(() => {
+    setIndex((current) => (current >= last ? total : current + 1));
+  }, [last, total]);
 
-  const goToPage = useCallback(
-    (index: number) => {
-      const m = metrics();
-      if (!m) return;
-      const target = anchorAt(index, m);
-      const maxScroll = Math.max(0, m.track.scrollWidth - m.track.clientWidth);
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      m.track.scrollTo({
-        left: Math.max(0, Math.min(target, maxScroll)),
-        behavior: reduce ? "auto" : "smooth",
+  const prevSlide = useCallback(() => {
+    setIndex((current) => {
+      if (current > 0) return current - 1;
+      // From the first slide, jump silently into the clone zone and step back.
+      setInstant(true);
+      requestAnimationFrame(() => {
+        setIndex(total - 1);
+        requestAnimationFrame(() => setInstant(false));
       });
-    },
-    [anchorFor, metrics],
-  );
+      return total;
+    });
+  }, [total]);
+
+  // Seamless wrap: after animating into the clones, snap to the real first.
+  useEffect(() => {
+    if (index !== total) return;
+    const id = window.setTimeout(() => {
+      setInstant(true);
+      setIndex(0);
+      requestAnimationFrame(() => setInstant(false));
+    }, speed + 40);
+    return () => window.clearTimeout(id);
+  }, [index, total, speed]);
+
+  // Autoplay.
+  useEffect(() => {
+    if (!autoplay || !autoplayOn || dragging) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!inView || document.hidden) return;
+    const id = window.setInterval(nextSlide, autoplay);
+    return () => window.clearInterval(id);
+  }, [autoplay, autoplayOn, dragging, inView, nextSlide]);
+
+  const stopAutoplay = useCallback(() => {
+    if (autoplay > 0) setAutoplayOn(false);
+  }, [autoplay]);
+
+  // Drag / swipe.
+  const startX = useRef(0);
+  const moved = useRef(0);
+
+  const onPointerDown = (event: React.PointerEvent) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    startX.current = event.clientX;
+    moved.current = 0;
+    setDragging(true);
+  };
+
+  const onPointerMove = (event: React.PointerEvent) => {
+    if (!dragging) return;
+    const dx = event.clientX - startX.current;
+    moved.current = dx;
+    setDragX(dx);
+  };
+
+  const endDrag = () => {
+    if (!dragging) return;
+    const threshold = Math.min(120, step * 0.3);
+    if (moved.current <= -threshold) {
+      stopAutoplay();
+      nextSlide();
+    } else if (moved.current >= threshold) {
+      stopAutoplay();
+      prevSlide();
+    }
+    setDragging(false);
+    setDragX(0);
+  };
+
+  const current = Math.min(index, last);
+  const offset = -(current * step) + (dragging ? dragX : 0);
 
   return (
-    <div className={`gallery gallery--${variant}`} data-gallery>
-      <div className="gallery__viewport">
+    <div
+      className={`gallery gallery--${variant}`}
+      data-gallery
+      data-dragging={dragging ? "true" : undefined}
+    >
+      <div
+        className="gallery__viewport"
+        ref={viewportRef}
+        role="region"
+        aria-roledescription="carrossel"
+        aria-label={label}
+        tabIndex={0}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowRight") {
+            event.preventDefault();
+            stopAutoplay();
+            nextSlide();
+          }
+          if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            stopAutoplay();
+            prevSlide();
+          }
+        }}
+      >
         <div
           className="gallery__track"
           ref={trackRef}
-          role="region"
-          aria-roledescription="carrossel"
-          aria-label={label}
-          tabIndex={0}
+          style={{
+            transform: `translate3d(${offset}px, 0, 0)`,
+            transition: dragging || instant ? "none" : `transform ${speed}ms ease`,
+          }}
         >
-          {items.map((item, i) => (
-            <figure
-              className="gallery__slide"
-              data-slide
-              key={`${item.id}-${i}`}
-              role="group"
-              aria-roledescription="slide"
-              aria-label={`${i + 1} de ${items.length}`}
-            >
-              <Art
-                id={item.id}
-                alt={item.alt}
-                ratio={variant === "strip" ? "163 / 172" : 1}
-                sizes={
-                  sizes ??
-                  (variant === "strip"
-                    ? "(max-width: 720px) 40vw, 12vw"
-                    : "(max-width: 720px) 100vw, (max-width: 900px) 78vw, 33vw")
-                }
-                priority={i < priorityCount}
-                className="gallery__image"
-              />
-            </figure>
-          ))}
+          {slides.map((item, i) => {
+            const real = i % total;
+            return (
+              <figure
+                className="gallery__slide"
+                data-slide
+                key={`${item.id}-${i}`}
+                aria-hidden={i >= total ? true : undefined}
+                aria-roledescription="slide"
+                aria-label={`${real + 1} de ${total}`}
+              >
+                <Art
+                  id={item.id}
+                  alt={i >= total ? "" : item.alt}
+                  ratio={variant === "strip" ? "163 / 172" : 1}
+                  sizes={
+                    sizes ??
+                    (variant === "strip"
+                      ? "(max-width: 720px) 40vw, 12vw"
+                      : "(max-width: 720px) 100vw, (max-width: 900px) 78vw, 33vw")
+                  }
+                  priority={i < priorityCount}
+                  className="gallery__image"
+                />
+              </figure>
+            );
+          })}
         </div>
-
-        {arrows && (
-          <>
-            <button
-              type="button"
-              className="gallery__arrow gallery__arrow--prev"
-              onClick={() => goToPage(page - 1)}
-              disabled={atStart}
-              aria-label="Anteriores"
-            >
-              <span aria-hidden="true">‹</span>
-            </button>
-            <button
-              type="button"
-              className="gallery__arrow gallery__arrow--next"
-              onClick={() => goToPage(page + 1)}
-              disabled={atEnd}
-              aria-label="Próximas"
-            >
-              <span aria-hidden="true">›</span>
-            </button>
-          </>
-        )}
       </div>
 
-      {dots && measured && steps > 1 && (
-        <div className="gallery__dots" role="tablist" aria-label="Páginas">
-          {Array.from({ length: steps }, (_, i) => (
+      {arrows && (
+        <>
+          <button
+            type="button"
+            className="gallery__arrow gallery__arrow--prev"
+            onClick={() => {
+              stopAutoplay();
+              prevSlide();
+            }}
+            aria-label="Anterior"
+          >
+            <span aria-hidden="true">‹</span>
+          </button>
+          <button
+            type="button"
+            className="gallery__arrow gallery__arrow--next"
+            onClick={() => {
+              stopAutoplay();
+              nextSlide();
+            }}
+            aria-label="Próxima"
+          >
+            <span aria-hidden="true">›</span>
+          </button>
+        </>
+      )}
+
+      {dots === "slides" && total > 1 && (
+        <div className="gallery__dots" role="tablist" aria-label="Imagens">
+          {items.map((item, i) => (
             <button
-              key={i}
+              key={`${item.id}-${i}`}
               type="button"
               role="tab"
-              aria-selected={i === page}
-              aria-label={`Ir para a posição ${i + 1} de ${steps}`}
+              aria-selected={i === current}
+              aria-label={`Imagem ${i + 1} de ${total}`}
               className="gallery__dot"
-              onClick={() => goToPage(i)}
+              onClick={() => {
+                stopAutoplay();
+                goTo(i);
+              }}
             />
           ))}
         </div>
       )}
 
       <p className="sr-only" aria-live="polite">
-        {`Página ${Math.min(page, steps - 1) + 1} de ${steps}`}
+        {`Imagem ${current + 1} de ${total}`}
       </p>
 
       {caption && <p className="gallery__caption">{caption}</p>}

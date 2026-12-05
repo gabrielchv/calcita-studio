@@ -82,7 +82,7 @@ export default function AboutPage() {
 
         <div className="cta about-cta">
           <div className="cta__inner">
-            <h2 className="display cta__title">{cta.about}</h2>
+            <h2 className="cta__title">{cta.about}</h2>
             <a
               className="btn cta__btn"
               href={site.whatsapp}

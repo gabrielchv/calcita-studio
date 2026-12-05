@@ -63,7 +63,7 @@ export const homeCarousel: Photo[] = [
 ];
 
 export const homeStrip: Photo[] = [
-  { id: "beach-flowers", alt: "Retrato de uma mulher segurando um buquê de flores vermelhas diante do mar." },
+  { id: "st-09", alt: "Cartaz ilustrado com uma figura em um barco, em amarelo, verde e azul." },
   { id: "st-06", alt: "Camiseta branca com estampa tipográfica circular, pendurada contra um fundo neutro." },
   { id: "st-04", alt: "Cartaz da Tercer Mundo colado em uma parede, com ilustração tropical em cores chapadas." },
   { id: "st-53", alt: "Cartaz da Cari Kulture em uma parede de rua, com ilustração em linha." },
@@ -71,7 +71,7 @@ export const homeStrip: Photo[] = [
   { id: "st-08", alt: "Camiseta verde com estampa da Cali Break pendurada por um cabide contra fundo azul." },
   { id: "st-09b", alt: "Camiseta verde com a frase Vida simples, pensamento elevado em tipografia clara." },
   { id: "calcita-poster", alt: "Cartaz da Calcita Studio em papel texturizado, com tipografia desenhada." },
-  { id: "st-09", alt: "Cartaz ilustrado com uma figura em um barco, em amarelo, verde e azul." },
+  { id: "beach-flowers", alt: "Retrato de uma mulher segurando um buquê de flores vermelhas diante do mar." },
   { id: "cb-45", alt: "Camiseta verde-oliva com estampa da Cali Break pendurada por um cabide." },
 ];
 

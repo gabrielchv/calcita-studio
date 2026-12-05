@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Art } from "@/components/art";
 import { Gallery } from "@/components/gallery";
 import { PageSkin } from "@/components/page-skin";
-import { cases, cta, disciplines, site } from "@/content/site";
+import { cases, cta, disciplines } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "Serviços e portfólio",
@@ -33,8 +34,9 @@ function CaseBlock({ item }: { item: (typeof cases)[number] }) {
         label={`${item.client} — ${item.format}`}
         variant="case"
         arrows={false}
-        dots
-        stepBy="slide"
+        dots="slides"
+        autoplay={3000}
+        speed={700}
         caption={item.summary}
         sizes="(max-width: 720px) 82vw, 30vw"
       />
@@ -70,6 +72,7 @@ export default function ServicesPage() {
           <section
             className={`shell discipline-row ${index % 2 === 0 ? "discipline-row--flip" : ""}`}
             key={discipline.slug}
+            id={discipline.slug}
             aria-labelledby={`disc-${discipline.slug}`}
             data-reveal
           >
@@ -77,7 +80,7 @@ export default function ServicesPage() {
               <Art
                 id={discipline.image}
                 alt={discipline.imageAlt}
-                ratio={4 / 3}
+                ratio={1.5}
                 sizes="(max-width: 820px) 92vw, 46vw"
               />
             </div>
@@ -94,17 +97,12 @@ export default function ServicesPage() {
         <div className="cta" aria-labelledby="work-title">
           <div className="cta__inner">
             <p className="cta__eyebrow">Trabalhe conosco</p>
-            <h2 id="work-title" className="display cta__title">
+            <h2 id="work-title" className="cta__title">
               {cta.process}
             </h2>
-            <a
-              className="btn cta__btn"
-              href={site.whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Solicite um orçamento exclusivo
-            </a>
+            <Link className="btn cta__btn" href="/processo-criativo">
+              Processo criativo
+            </Link>
           </div>
         </div>
       </section>

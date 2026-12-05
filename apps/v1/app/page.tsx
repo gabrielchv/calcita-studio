@@ -75,8 +75,9 @@ export default function HomePage() {
           label="Fotografias do estúdio e dos projetos"
           variant="stage"
           arrows
-          dots={false}
           priorityCount={3}
+          autoplay={3000}
+          speed={500}
           sizes="(max-width: 720px) 100vw, 33vw"
         />
       </section>
@@ -91,16 +92,25 @@ export default function HomePage() {
           <ul className="disciplines">
             {disciplines.map((discipline) => (
               <li className="discipline" key={discipline.slug}>
-                <div className="discipline__media">
-                  <Art
-                    id={discipline.image}
-                    alt={discipline.imageAlt}
-                    ratio={4 / 3}
-                    sizes="(max-width: 560px) 92vw, (max-width: 1000px) 46vw, 23vw"
-                  />
-                </div>
-                <h3 className="discipline__title">{discipline.title}</h3>
-                <p className="discipline__body">{discipline.lead}</p>
+                {/* Each card links to its own section on /servicos, as on the
+                    live site (…/servicos/#direcao-de-arte). */}
+                <Link
+                  className="discipline__link"
+                  href={`/servicos#${discipline.slug}`}
+                  aria-label={`${discipline.title} — ver no portfólio`}
+                >
+                  <div className="discipline__media">
+                    <Art
+                      id={discipline.image}
+                      alt={discipline.imageAlt}
+                      /* The live cards are 333×229 at 390px. */
+                      ratio={1.4545}
+                      sizes="(max-width: 560px) 92vw, (max-width: 1000px) 46vw, 23vw"
+                    />
+                  </div>
+                  <h3 className="discipline__title">{discipline.title}</h3>
+                  <p className="discipline__body">{discipline.lead}</p>
+                </Link>
               </li>
             ))}
           </ul>
@@ -113,7 +123,8 @@ export default function HomePage() {
           label="Trabalhos recentes"
           variant="strip"
           arrows
-          dots={false}
+          autoplay={1500}
+          speed={600}
           sizes="(max-width: 720px) 40vw, 12vw"
         />
       </section>
