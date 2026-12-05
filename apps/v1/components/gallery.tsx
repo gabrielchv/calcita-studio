@@ -46,6 +46,10 @@ export function Gallery({
   const [pages, setPages] = useState(1);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
+  // Slides visible at once, and whether we have measured yet — the dot count
+  // depends on it, so nothing is rendered until the real width is known.
+  const [perView, setPerView] = useState(1);
+  const [measured, setMeasured] = useState(false);
 
   const metrics = useCallback(() => {
     const track = trackRef.current;
@@ -71,8 +75,14 @@ export function Gallery({
     [items.length],
   );
 
-  /** Dots count: one per page, or one per slide for the case galleries. */
-  const steps = stepBy === "slide" ? items.length : pages;
+  /**
+   * Distinct scroll positions. Stepping one slide at a time cannot pass the
+   * last window start (items − perView), so a 7-image gallery showing 3 at a
+   * time has 5 positions, not 7 — dots past that would all clamp to the end
+   * and appear dead.
+   */
+  const steps =
+    stepBy === "slide" ? Math.max(1, items.length - perView + 1) : pages;
 
   const anchorAt = useCallback(
     (index: number, m: NonNullable<ReturnType<typeof metrics>>) =>
@@ -86,7 +96,8 @@ export function Gallery({
     const m = metrics();
     if (!m) return;
     const maxScroll = Math.max(0, m.track.scrollWidth - m.track.clientWidth);
-    const count = stepBy === "slide" ? items.length : m.pages;
+    const count =
+      stepBy === "slide" ? Math.max(1, items.length - m.perView + 1) : m.pages;
     let nearest = 0;
     let best = Infinity;
     for (let i = 0; i < count; i += 1) {
@@ -97,6 +108,8 @@ export function Gallery({
       }
     }
     setPages(m.pages);
+    setPerView(m.perView);
+    setMeasured(true);
     setPage(nearest);
     setAtStart(m.track.scrollLeft <= m.padLeft + 12);
     setAtEnd(m.track.scrollLeft >= maxScroll - 12);
@@ -200,7 +213,7 @@ export function Gallery({
         )}
       </div>
 
-      {dots && steps > 1 && (
+      {dots && measured && steps > 1 && (
         <div className="gallery__dots" role="tablist" aria-label="Páginas">
           {Array.from({ length: steps }, (_, i) => (
             <button
@@ -208,7 +221,7 @@ export function Gallery({
               type="button"
               role="tab"
               aria-selected={i === page}
-              aria-label={`Ir para a imagem ${i + 1} de ${steps}`}
+              aria-label={`Ir para a posição ${i + 1} de ${steps}`}
               className="gallery__dot"
               onClick={() => goToPage(i)}
             />
