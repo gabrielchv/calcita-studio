@@ -50,70 +50,36 @@ cada carrossel carrega só o que está à vista (`loading="lazy"` + `sizes`).
 
 ## Fidelidade da v1
 
-A geometria foi medida na página ao vivo em 1440 e 1920 px e reproduzida seção por seção:
+Medido na página ao vivo em 390, 768, 1024, 1100, 1440 e 1920 px e reproduzido.
+O tema original trabalha com três faixas — mobile (<768), tablet (768–1024) e
+desktop (≥1025) — e troca tamanhos de tipo entre elas em vez de escalar de forma
+fluida; a v1 faz o mesmo através de custom properties.
 
-- hero 1440×810 e 1920×972, imagem sangrando a viewport inteira
-- frase do manifesto em y=1026, botão 174×52 em y=1306
-- carrossel começa em 1458, “O QUE FAZEMOS” em 2016, tira de projetos em 2804
-- CTA em 3196, título em 5 linhas, rodapé em 3810
+- **Textura de página**: papel, areia, nuvens e céu vêm do próprio site e ficam
+  numa camada fixa atrás de todo o conteúdo, como o `background-attachment:
+  fixed` do original. Ela precisa ficar em `z-index: -1` dentro de um `main`
+  isolado: em `0` ela pintava por cima do texto (imagens posicionadas escapavam,
+  texto não), e sem o isolamento ela escapa para trás do fundo do body no Safari.
+- **Carrosséis**: trilho em transform com clones para loop contínuo, um slide por
+  passo, autoplay de 3000 ms (vitrine e cases) e 1500 ms (tira de miniaturas),
+  setas, bolinhas nos cases, arraste e setas do teclado. Pausam fora da tela, com
+  a aba oculta e sob `prefers-reduced-motion`; qualquer interação para o autoplay,
+  como no Swiper original.
+- **Home**: hero 810/972 px sangrando a viewport, frase do manifesto em y=1026,
+  botão em 1306, carrossel em 1458, tira de projetos em 2804, CTA em 3196.
+  Os quatro cards de disciplina são links para `/servicos#slug`.
+- **Serviços**: blocos de case com uma bolinha por imagem, legendas em 19 px,
+  fileiras de disciplina com imagem 441×294 e o CTA que leva a
+  `/processo-criativo`.
+- **Sobre nós**: seis fotos na ordem do site, cantos de 30 px, bios em 24 px
+  justificadas, CTA final menor.
+- **Processo criativo**: um único fundo de céu do começo ao fim, cards 365 px com
+  lateral de 50 px e cópia em League Spartan.
 
 Diferenças deliberadas, todas correções e não redesenho: o texto das disciplinas é
-legível (no site atual ele é creme sobre creme, invisível), o contraste dos textos
-pequenos passa em AA, e o botão do cabeçalho está em terracota.
-
-## Estrutura
-
-```
-apps/
-  v1/                 reconstrução fiel (4 rotas + 404)
-    app/              App Router, tudo estático
-    components/       header, footer, carrossel acessível, <picture>
-    content/site.ts   conteúdo tipado (textos, cases, disciplinas)
-    public/media/     derivadas AVIF/WebP (geradas)
-  v2/                 releitura editorial (7 cases em rota própria + contato)
-assets/originals/     76 originais usados pelo pipeline
-scripts/              imagens, screenshots, medição, auditoria
-Dockerfile            uma imagem, `--build-arg APP=v1|v2`
-cloudbuild.yaml       build no Cloud Build
-```
-
-Os dois apps compartilham o manifesto de mídia (`content/media.json`) e o pipeline de
-imagem. O conteúdo é duplicado de propósito: v1 reproduz as legendas e a ordem dos
-carrosséis do site atual; v2 usa cases, filtros e textos próprios.
-
-## Imagens
-
-Cada original vira AVIF + WebP em até 5 larguras, com qualidade por camada:
-
-- `art` — pôsteres, ilustração, tipografia: AVIF q58, croma 4:4:4.
-- `photo` — AVIF q52, croma 4:2:0.
-- `texture` — AVIF q52 (fundos sempre recortados).
-- `logo` — AVIF q72 com alfa.
-
-A qualidade sobe nas larguras pequenas (baratas e exibidas perto de 1:1) e afrouxa nas
-grandes, onde o browser reduz muito mais do que o encoder remove. Effort 6 no AVIF e no
-WebP.
-
-Nada é ampliado. Não há placeholder de blur: a caixa reserva a proporção vinda do
-manifesto, então não há deslocamento, e a foto simplesmente aparece sobre o fundo —
-alt text nunca é desenhado enquanto o arquivo carrega. As texturas de nuvem, areia e
-papel são capturadas do próprio site e recomprimidas (a nuvem: 1,1 MB de SVG → 30 KB de
-AVIF).
-
-## O que mudou na v1
-
-- **Peso**: AVIF/WebP responsivo no lugar de JPEG de 2048–2560 px em slides de 400 px.
-- **Cache**: `Cache-Control: immutable` em `/media/*`; o original respondia `no-store`.
-- **SEO**: `<h1>` por página (o original não tinha nenhum), `title` e `description`
-  únicos, canonical, Open Graph, Twitter Card, JSON-LD `ProfessionalService`, sitemap e
-  robots de verdade, `alt` descritivo escrito à mão.
-- **Acessibilidade**: contraste corrigido nos textos pequenos (terracota `#A33620` no
-  lugar de `#D94931` sobre creme/rosa), skip link, foco visível, carrossel com botões
-  reais, `aria-live`, teclado e swipe nativo, menu mobile com trap de foco e scroll lock.
-- **Conteúdo**: "resença" → presença, "eferências" → referências, "ILUSTRAÇAO" →
-  ilustração, "Sobre nos" → Sobre nós; `muralismo,traz` corrigido.
-- **Navegação**: cada case ganhou link direto para o WhatsApp, e a página de serviços
-  mantém a ordem e as legendas do original.
+legível (no site atual ele sai creme sobre creme), os textos pequenos passam em
+AA, o botão do cabeçalho está em terracota e as fotos nunca mostram alt antes de
+carregar.
 
 ## O que mudou na v2
 
