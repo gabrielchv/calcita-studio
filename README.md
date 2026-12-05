@@ -57,10 +57,16 @@ fluida; a v1 faz o mesmo através de custom properties.
 
 - **Textura de página**: papel, areia, nuvens e céu vêm do próprio site e ficam
   numa camada fixa atrás de todo o conteúdo, como o `background-attachment:
-  fixed` do original. Ela precisa ficar em `z-index: -1` dentro de um `main`
-  isolado: em `0` ela pintava por cima do texto (imagens posicionadas escapavam,
-  texto não), e sem o isolamento ela escapa para trás do fundo do body no Safari.
-- **Carrosséis**: trilho em transform com clones para loop contínuo, um slide por
+  fixed` do original. Duas decisões evitam o "fundo branco": a camada fica em
+  `z-index: 0` com as seções da página elevadas acima dela (nada de z-index
+  negativo, que alguns motores descartam atrás do fundo do body), e as texturas
+  são **WebP**, não AVIF — um `background-image` em CSS não tem `<picture>` nem
+  fallback, então um AVIF-only some silenciosamente em navegador sem suporte e
+  deixa a página num creme quase branco. Cada textura também tem como
+  `background-color` a sua própria cor média, para que uma textura lenta nunca
+  apareça como faixa clara.
+- **Carrosséis**: trilho em transform com clones para loop contínuo (o último
+  passo anima sobre o clone antes de voltar ao início), um slide por
   passo, autoplay de 3000 ms (vitrine e cases) e 1500 ms (tira de miniaturas),
   setas, bolinhas nos cases, arraste e setas do teclado. Pausam fora da tela, com
   a aba oculta e sob `prefers-reduced-motion`; qualquer interação para o autoplay,
