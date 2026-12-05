@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Art } from "@/components/art";
+import { PageSkin } from "@/components/page-skin";
 import { processClose, processIntro, processSteps, site } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 export default function ProcessPage() {
   return (
     <main id="main">
+      <PageSkin texture="sky" />
       {/* One sky surface behind the intro, the three cards and the closing
           call to action — the live page never breaks to a solid band. */}
       <div className="process-scene">

@@ -15,7 +15,7 @@ export const assets = [
   { id: "sky", src: "pexels-anastasia-prideina-3093791-7744252.jpg", tier: "texture" },
   { id: "paper", src: "Cases-site-final-31.jpg", tier: "texture" },
   { id: "pattern", src: "Cases-site-final-37-1.jpg", tier: "texture" },
-  { id: "clouds", src: "clouds-band.png", tier: "texture" },
+  { id: "clouds", src: "clouds-home.png", tier: "texture" },
   { id: "sand", src: "Fundo-Sobre-nos.jpg", tier: "texture" },
 
   // ---- Editorial photography --------------------------------------------

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Art } from "@/components/art";
+import { PageSkin } from "@/components/page-skin";
 import { aboutPhotos, cta, founders, site } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -16,7 +17,8 @@ export default function AboutPage() {
 
   return (
     <main id="main">
-      <section className="band band--pink about-top">
+      <PageSkin texture="paper" />
+      <section className="band about-top">
         <header className="shell about-title">
           <h1 className="display">Sobre nós</h1>
         </header>
@@ -53,7 +55,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="band band--cream about-rest">
+      <section className="band about-rest">
         <div className="shell founders">
           {founders.map((founder) => (
             <section className="founder" key={founder.name}>

@@ -308,19 +308,19 @@
   "clouds": {
     "id": "clouds",
     "tier": "texture",
-    "width": 2880,
-    "height": 1248,
-    "ratio": 2.3077,
+    "width": 3302,
+    "height": 4920,
+    "ratio": 0.6711,
     "widths": [
       800,
       1400,
       2000,
-      2880
+      3302
     ],
-    "blur": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAAAQAwCdASoUAAkAPwFqrE6rJiQiMAgBYCAJYgCdMoAEhwAA/t9StZRUski3kd2b9OyvwssFZthLwAAA",
-    "color": "#ea9192",
-    "original": 333380,
-    "served": 14025
+    "blur": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAACQBACdASoUAB4APwFyr1KrJqQiqAqpYCAJYwCdMy/CYSuIk02daujXoH3whwAA/t9NMkAJZI8Ofi6R61D6zDZGxD/K//DwHZu3ylAumozP19PvmHc7jRw0ApLNRsEjk8J1KgAA",
+    "color": "#e48887",
+    "original": 1829760,
+    "served": 92746
   },
   "d-art": {
     "id": "d-art",

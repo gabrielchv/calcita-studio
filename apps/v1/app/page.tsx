@@ -3,6 +3,7 @@ import Link from "next/link";
 import { preload } from "react-dom";
 import { Art } from "@/components/art";
 import { Gallery } from "@/components/gallery";
+import { PageSkin } from "@/components/page-skin";
 import { imageSource } from "@/lib/media";
 import { cta, disciplines, homeCarousel, homeStrip, manifesto, site } from "@/content/site";
 
@@ -34,6 +35,7 @@ export default function HomePage() {
 
   return (
     <main id="main">
+      <PageSkin texture="clouds" />
       <section className="hero" aria-label="Calcita Studio">
         <Art
           id="studio-table"
@@ -56,7 +58,7 @@ export default function HomePage() {
       </section>
 
       {/* Clouds only behind the manifesto, exactly where the live site has them. */}
-      <section className="band band--clouds manifesto" aria-labelledby="manifesto">
+      <section className="band manifesto" aria-labelledby="manifesto">
         <div className="manifesto__inner">
           <h1 id="manifesto" className="display manifesto__quote">
             “{manifesto}”
@@ -67,7 +69,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="band band--cream stage-band" aria-label="Fotografias do estúdio">
+      <section className="band stage-band" aria-label="Fotografias do estúdio">
         <Gallery
           items={homeCarousel}
           label="Fotografias do estúdio e dos projetos"
@@ -79,7 +81,7 @@ export default function HomePage() {
         />
       </section>
 
-      <section className="band band--cream what" aria-labelledby="what-title">
+      <section className="band what" aria-labelledby="what-title">
         <div className="shell">
           <h2 id="what-title" className="display what__title">
             O que fazemos
@@ -105,7 +107,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="band band--cream strip-band" aria-label="Trabalhos recentes">
+      <section className="band strip-band" aria-label="Trabalhos recentes">
         <Gallery
           items={homeStrip}
           label="Trabalhos recentes"
@@ -116,7 +118,7 @@ export default function HomePage() {
         />
       </section>
 
-      <section className="band band--cream cta" aria-labelledby="cta-title">
+      <section className="band cta" aria-labelledby="cta-title">
         <div className="cta__inner">
           <p className="cta__eyebrow">Trabalhe conosco</p>
           <h2 id="cta-title" className="cta__title">

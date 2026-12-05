@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Art } from "@/components/art";
 import { Gallery } from "@/components/gallery";
+import { PageSkin } from "@/components/page-skin";
 import { cases, cta, disciplines, site } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -44,7 +45,8 @@ function CaseBlock({ item }: { item: (typeof cases)[number] }) {
 export default function ServicesPage() {
   return (
     <main id="main">
-      <section className="band band--sand" aria-labelledby="services-title">
+      <PageSkin texture="sand" />
+      <section className="band" aria-labelledby="services-title">
         <header className="shell page-head">
           <h1 id="services-title" className="display page-head__title">
             Serviços / Portfolio
@@ -57,7 +59,7 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      <section className="band band--cream">
+      <section className="band">
         <div className="shell cases">
           {cases.slice(SAND_CASES).map((item) => (
             <CaseBlock key={item.slug} item={item} />
@@ -66,7 +68,7 @@ export default function ServicesPage() {
 
         {disciplines.map((discipline, index) => (
           <section
-            className={`shell discipline-row ${index % 2 === 1 ? "discipline-row--flip" : ""}`}
+            className={`shell discipline-row ${index % 2 === 0 ? "discipline-row--flip" : ""}`}
             key={discipline.slug}
             aria-labelledby={`disc-${discipline.slug}`}
             data-reveal

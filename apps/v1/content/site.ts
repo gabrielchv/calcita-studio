@@ -241,6 +241,27 @@ export const cases: Case[] = [
   },
 ];
 
+/**
+ * The order each carousel shows on first paint on the live site (read from the
+ * active slide before autoplay advances). The cyclic sequence already matched;
+ * this pins the starting slide so the first frame is identical too.
+ */
+const liveSlideOrder: Record<string, string[]> = {
+  "she-wolf": ["sw-22", "sw-23", "sw-24", "sw-25", "sw-26", "sw-27", "sw-21"],
+  "cali-cultural": ["cc-01", "cc-03", "cc-02"],
+  "cali-break": ["cb-36", "cb-38", "cb-39", "cb-45", "cb-46"],
+  "cari-kulture": ["ck-53", "ck-54", "ck-48", "ck-49", "ck-51", "ck-52"],
+  "tercer-mundo": ["tm-16", "tm-14", "tm-17", "tm-15", "tm-18", "tm-10", "tm-12", "tm-11", "tm-13"],
+  "nova-era": ["ne-43", "ne-44", "ne-40", "ne-41", "ne-42"],
+  "feira-garimpa": ["fg-1", "fg-2", "fg-3", "fg-4", "fg-5", "fg-6", "fg-7", "fg-8", "fg-9"],
+};
+
+for (const entry of cases) {
+  const order = liveSlideOrder[entry.slug];
+  if (!order) continue;
+  entry.gallery.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+}
+
 export type Founder = {
   name: string;
   /** First paragraph verbatim; the name is emphasised inline, as on the site. */
