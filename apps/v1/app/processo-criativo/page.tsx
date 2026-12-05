@@ -12,45 +12,49 @@ export const metadata: Metadata = {
 export default function ProcessPage() {
   return (
     <main id="main">
-      <section className="process-hero" aria-labelledby="process-title">
-        <div className="shell">
-          <header className="process-hero__head">
-            <h1 id="process-title" className="display display--xl process-hero__title">
-              Processo criativo
-            </h1>
-            <p className="process-hero__intro">{processIntro}</p>
-          </header>
+      {/* One sky surface behind the intro, the three cards and the closing
+          call to action — the live page never breaks to a solid band. */}
+      <div className="process-scene">
+        <section className="process-hero" aria-labelledby="process-title">
+          <div className="shell">
+            <header className="process-hero__head">
+              <h1 id="process-title" className="display process-hero__title">
+                Processo criativo
+              </h1>
+              <p className="process-hero__intro">{processIntro}</p>
+            </header>
 
-          <ol className="process-steps">
-            {processSteps.map((step) => (
-              <li className="process-card" key={step.title} data-reveal>
-                <Art id="star" alt="" plain sizes="84px" className="process-card__star" />
-                <h2 className="process-card__title">{step.title}</h2>
-                <p>{step.body}</p>
-              </li>
+            <ol className="process-steps">
+              {processSteps.map((step) => (
+                <li className="process-card" key={step.title} data-reveal>
+                  <Art id="star" alt="" plain sizes="84px" className="process-card__star" />
+                  <h2 className="process-card__title">{step.title}</h2>
+                  <p>{step.body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className="process-close" aria-labelledby="close-title">
+          <div className="shell process-close__inner">
+            <h2 id="close-title" className="sr-only">
+              Vamos começar
+            </h2>
+            {processClose.map((line) => (
+              <p key={line.slice(0, 18)}>{line}</p>
             ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="process-close" aria-labelledby="close-title">
-        <div className="shell process-close__inner">
-          <h2 id="close-title" className="sr-only">
-            Vamos começar
-          </h2>
-          {processClose.map((line) => (
-            <p key={line.slice(0, 18)}>{line}</p>
-          ))}
-          <a
-            className="btn btn--cream"
-            href={site.whatsapp}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Solicite um orçamento exclusivo
-          </a>
-        </div>
-      </section>
+            <a
+              className="btn process-close__btn"
+              href={site.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Solicite um orçamento exclusivo
+            </a>
+          </div>
+        </section>
+      </div>
     </main>
   );
 }

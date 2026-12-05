@@ -11,7 +11,7 @@ export function SiteFooter() {
             id="logo-horizontal"
             alt=""
             plain
-            sizes="(max-width: 720px) 200px, 240px"
+            sizes="(max-width: 720px) 210px, 240px"
             className="site-footer__logo"
           />
         </Link>

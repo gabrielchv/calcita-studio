@@ -17,7 +17,6 @@
   --ink: #3a3633;
   --ink-soft: #5b4f47;
   --sand: #edcb99;
-  --stone: #908980;
 
   --font-display: var(--font-league), "League Spartan", ui-sans-serif, sans-serif;
   --font-body: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
@@ -926,6 +925,12 @@ body {
   width: 240px;
 }
 
+@media (max-width: 720px) {
+  .site-footer__brand {
+    width: 210px;
+  }
+}
+
 .site-footer__tagline {
   font-family: var(--font-display);
   font-size: clamp(1.1rem, 0.9rem + 0.6vw, 1.6875rem);
@@ -1195,82 +1200,83 @@ body {
    Processo criativo
    -------------------------------------------------------------------------- */
 
-.process-hero {
+/* One sky surface for the whole process page. The live site paints a single
+   sky background behind the intro, the cards and the closing CTA — the band
+   under Refinamento is still sky, never a solid colour. */
+.process-scene {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding-block: clamp(2.6rem, 4vw, 4rem) clamp(3rem, 5vw, 4.5rem);
-  color: var(--cream);
-}
-
-.process-hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -2;
   background: url("/media/sky/sky-1707.avif") center / cover no-repeat;
-}
-
-.process-hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(180deg, rgb(38 62 92 / 8%), rgb(38 62 92 / 22%));
+  color: var(--cream);
+  padding-top: clamp(2.75rem, 3.78rem - 1.143vw, 3.5rem);
+  padding-bottom: 119px;
 }
 
 .process-hero__head {
   display: grid;
-  gap: 1.1rem;
+  gap: clamp(3.5rem, 2.94rem + 2.286vw, 5rem);
   justify-items: center;
   text-align: center;
-  margin-bottom: clamp(2rem, 3.5vw, 3rem);
+  margin-bottom: 80px;
 }
 
 .process-hero__title {
-  font-size: min(3.125rem, 8vw);
+  font-size: clamp(1.875rem, 1.29rem + 2.38vw, 3.4375rem);
   letter-spacing: 0.03em;
+  line-height: 1;
   color: var(--cream);
-  text-shadow: 0 2px 24px rgb(24 44 72 / 35%);
+  text-shadow: 0 2px 24px rgb(24 44 72 / 30%);
 }
 
 .process-hero__intro {
   font-family: var(--font-display);
-  font-size: clamp(1.05rem, 0.9rem + 0.75vw, 1.5625rem);
+  font-size: clamp(1.625rem, 1.417rem + 0.857vw, 2.1875rem);
   font-weight: 600;
-  line-height: 1.4;
-  max-width: 34ch;
-  text-shadow: 0 2px 18px rgb(24 44 72 / 35%);
+  line-height: 1;
+  max-width: 66%;
+  text-shadow: 0 2px 18px rgb(24 44 72 / 30%);
 }
 
 .process-steps {
   display: grid;
-  gap: 1.5rem;
-  max-width: 780px;
+  gap: 52px;
+  max-width: 653px;
   margin-inline: auto;
 }
 
 .process-card {
   position: relative;
-  background: var(--terra-card);
-  border-radius: 22px;
-  padding: clamp(1.75rem, 3vw, 2.75rem) clamp(1.5rem, 3vw, 3rem);
+  background: var(--terra);
+  border-radius: 12px 52px;
+  padding: 10px 50px 26px;
   color: var(--cream);
   box-shadow: 0 24px 50px -30px rgb(24 40 70 / 45%);
 }
 
+/* Alternating corners, as on the live page. */
+.process-card:nth-child(even) {
+  border-radius: 52px 12px;
+}
+
 .process-card__title {
   font-family: var(--font-serif);
-  font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2rem);
+  font-size: clamp(1.625rem, 1.3rem + 1.333vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1;
   color: var(--gold);
   text-align: center;
-  margin-bottom: 0.85rem;
+  margin-bottom: 20px;
   letter-spacing: 0.02em;
 }
 
 .process-card p {
-  font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.0625rem);
-  line-height: 1.7;
+  /* The live cards set body copy in League Spartan, not the Poppins body face —
+     that narrower rhythm is what keeps these paragraphs at eight lines. */
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 0.814rem + 0.762vw, 1.5rem);
+  line-height: 1.4;
+  letter-spacing: -0.01em;
   color: var(--cream);
 }
 
@@ -1299,31 +1305,53 @@ body {
   transform: rotate(-8deg) scaleX(-1);
 }
 
+/* Closing CTA — sits on the same sky, with no background of its own. */
 .process-close {
-  background: var(--stone);
-  padding-block: clamp(3rem, 5vw, 4.5rem);
+  padding-top: 73px;
   text-align: center;
   color: var(--cream);
 }
 
 .process-close__inner {
   display: grid;
-  gap: 1.1rem;
+  gap: 14px;
   justify-items: center;
-  max-width: 780px;
+  max-width: 680px;
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
 
 .process-close p {
   font-family: var(--font-display);
-  font-size: clamp(1.05rem, 0.9rem + 0.6vw, 1.6875rem);
+  font-size: clamp(1.0625rem, 0.9rem + 0.667vw, 1.5rem);
   font-weight: 700;
-  line-height: 1.45;
+  line-height: 1.4;
+  text-shadow: 0 2px 18px rgb(24 44 72 / 30%);
 }
 
-.process-close .btn {
-  margin-top: 0.85rem;
+.process-close__btn {
+  /* The grid already contributes its 14px gap, so 91 nets the live 105. */
+  margin-top: 91px;
+  border-width: 0;
+  font-size: clamp(1rem, 0.79rem + 0.69vw, 1.375rem);
+  padding: 8px 14px;
+}
+
+@media (max-width: 600px) {
+  .process-card {
+    padding: 10px 50px 26px;
+    /* 16px cream on #D94931 is 3.9:1; the deeper tone clears 4.5:1. */
+    background: var(--terra-card);
+  }
+
+  .process-close {
+    padding-top: 73px;
+  }
+
+  .process-close__btn {
+    padding: 6px 10px;
+    width: 100%;
+  }
 }
 
 /* --------------------------------------------------------------------------
