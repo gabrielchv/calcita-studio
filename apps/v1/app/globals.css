@@ -227,7 +227,9 @@ body {
 .page-skin {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
+  /* Average colour of the texture below, so a slow or failed texture request
+     never shows a pale gap — the surface degrades to its own tone. */
   background-color: var(--cream);
   background-position: center;
   background-size: cover;
@@ -236,29 +238,41 @@ body {
 }
 
 .page-skin--paper {
+  background-color: #e9a797;
   background-image: url("/media/paper/paper-1651.avif");
 }
 
 .page-skin--sand {
+  background-color: #ebca97;
   background-image: url("/media/sand/sand-1651.avif");
 }
 
 .page-skin--clouds {
+  background-color: #e38786;
   background-image: url("/media/clouds/clouds-3302.avif");
 }
 
 .page-skin--sky {
+  background-color: #5596d4;
   background-image: url("/media/sky/sky-1707.avif");
 }
 
-/* `main` owns a stacking context, so the fixed skin at z-index -1 paints above
-   the body fill but below every child — text included. Without the isolation a
-   negative z-index child would escape behind the body background (the Safari
-   bug) and, worse, a z-index 0 skin would paint over in-flow text. */
+/* The skin is a positioned layer at z-index 0, so every in-flow child of `main`
+   would paint underneath it. Lifting the sections into their own layer puts the
+   content back on top — deterministically, with no negative z-index (which some
+   engines drop behind the body fill) and no reliance on `isolation`. */
 main {
   position: relative;
-  z-index: 1;
   isolation: isolate;
+}
+
+main > * {
+  position: relative;
+  z-index: 1;
+}
+
+main > .page-skin {
+  z-index: 0;
 }
 
 /* --------------------------------------------------------------------------
@@ -739,8 +753,6 @@ main {
 
 .gallery__track {
   display: flex;
-  will-change: transform;
-  backface-visibility: hidden;
 }
 
 .gallery__slide {

@@ -175,7 +175,9 @@ export function Gallery({
   };
 
   const current = Math.min(index, last);
-  const offset = -(current * step) + (dragging ? dragX : 0);
+  // `index` may sit one past the last slide while wrapping: translate onto the
+  // clone so the last step animates, then snap back to 0 (identical picture).
+  const offset = -(index * step) + (dragging ? dragX : 0);
 
   return (
     <div
