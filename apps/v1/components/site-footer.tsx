@@ -33,7 +33,7 @@ export function SiteFooter() {
             {site.instagramHandle}
           </a>
           <a href={site.whatsapp} target="_blank" rel="noopener noreferrer">
-            {site.whatsappNumber}
+            13 97804-4684
           </a>
           <p>
             {site.city}, {site.region}
@@ -41,7 +41,7 @@ export function SiteFooter() {
         </div>
 
         <p className="site-footer__legal">
-          © {new Date().getFullYear()}. Todos os direitos reservados.
+          ©{new Date().getFullYear()}. Todos direitos reservados
         </p>
       </div>
     </footer>
