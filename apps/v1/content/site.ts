@@ -241,55 +241,56 @@ export const cases: Case[] = [
   },
 ];
 
-export const founders = [
+export type Founder = {
+  name: string;
+  /** First paragraph verbatim; the name is emphasised inline, as on the site. */
+  intro: string;
+  body: string;
+};
+
+export const founders: Founder[] = [
   {
     name: "Juliana Rosa",
-    role: "Mãe, Artista Visual e Diretora Criativa",
-    bio: [
-      "Com trajetória marcada pelo muralismo, traz como bagagem a formação em Direção de Arte Cinematográfica.",
-      "Sua visão é conectada à arte e à percepção sensorial do espaço, encontrando beleza na estranheza e profundidade no que é autêntico. É a mente que equilibra a estratégia com criações magnéticas.",
-    ],
-    image: "team-scan-01" as MediaId,
-    imageAlt:
-      "Juliana Rosa sentada em uma cadeira vermelha ao lado de Thais Ileck, em uma sala com cartazes e objetos de arte.",
+    intro:
+      "Mãe, Artista Visual e Diretora Criativa. Com trajetória marcada pelo muralismo, traz como bagagem a formação em Direção de Arte Cinematográfica.",
+    body: "Sua visão é conectada à arte e à percepção sensorial do espaço, encontrando beleza na estranheza e profundidade no que é autêntico. É a mente que equilibra a estratégia com criações magnéticas.",
   },
   {
     name: "Thais Ileck",
-    role: "Mãe, Artista Visual e Diretora",
-    bio: [
-      "Conectada à arte urbana e ao grafite, iniciou como muralista, mas é designer por formação, com estudos em Comunicação e Estratégia.",
-      "É quem estrutura nosso material e dá corpo ao universo da Calcita, do digital ao físico, criando universos visuais em total sintonia e movimento. Juntas formamos a Calcita Studio.",
-    ],
-    image: "team-scan-02" as MediaId,
-    imageAlt:
-      "Thais Ileck e Juliana Rosa em uma mesa de trabalho coberta de esboços, tintas e referências, em um estúdio iluminado.",
+    intro:
+      "Mãe, Artista Visual e Diretora. Conectada à arte urbana e ao grafite, iniciou como muralista mas é Designer por formação, com estudos em Comunicação e Estratégia.",
+    body: "É quem estrutura nosso material e dá corpo ao universo da Calcita, do digital ao físico, criando universos visuais em total sintonia e movimento. Juntas formamos a Calcita Studio.",
   },
 ];
 
+/**
+ * Exactly the six photographs the live /sobre-nos page shows, in its order:
+ * one wide hero, a row of three portraits, then a pair of editorials.
+ */
 export const aboutPhotos: Photo[] = [
   {
-    id: "duo-room",
+    id: "team-scan-02",
     alt: "Juliana e Thais sentadas a uma mesa de mármore sob um quadro antigo, com um gato deitado entre livros e cerâmicas.",
-  },
-  {
-    id: "duo-window",
-    alt: "As duas artistas sentadas no chão de um ateliê, ao lado de uma escultura de tecido e plantas.",
-  },
-  {
-    id: "studio-table",
-    alt: "Mesa do estúdio coberta de revistas, esboços, cerâmicas e objetos de arte vistos de cima.",
-  },
-  {
-    id: "team-scan-04",
-    alt: "Retrato das duas sócias em um café, com paredes de azulejo, quadros e flores sobre a mesa.",
   },
   {
     id: "team-scan-03",
     alt: "Juliana e Thais sentadas em cadeiras vermelhas diante de uma parede com quadros e plantas.",
   },
   {
-    id: "d-brand",
-    alt: "Vista aérea de uma mesa coberta de referências, amostras de cor, cadernos e recortes durante uma sessão de criação.",
+    id: "team-scan-04",
+    alt: "Retrato das duas sócias em um café, com paredes de azulejo, quadros e flores sobre a mesa.",
+  },
+  {
+    id: "team-scan-01",
+    alt: "Juliana Rosa em uma cadeira vermelha ao lado de Thais Ileck, em uma sala com cartazes e objetos de arte.",
+  },
+  {
+    id: "duo-window",
+    alt: "As duas artistas sentadas no chão de um ateliê, ao lado de uma escultura de tecido e plantas.",
+  },
+  {
+    id: "duo-room",
+    alt: "Juliana e Thais diante de uma mesa de trabalho coberta de esboços, tintas e referências, em um estúdio iluminado.",
   },
 ];
 

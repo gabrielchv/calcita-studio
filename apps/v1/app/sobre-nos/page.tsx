@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   const [hero, ...rest] = aboutPhotos;
   const row = rest.slice(0, 3);
-  const rowTwo = rest.slice(3, 5);
+  const pair = rest.slice(3, 5);
 
   return (
     <main id="main">
@@ -38,59 +38,54 @@ export default function AboutPage() {
           <h2 className="display">Quem dá vida a esse movimento</h2>
         </div>
 
-        {/* The live page changes from pink to cream part-way through this row. */}
+        {/* Pink ends part-way through this row on the live page. */}
         <div className="shell about-grid about-grid--split">
           {row.map((photo) => (
             <div key={photo.id} data-reveal>
               <Art
                 id={photo.id}
                 alt={photo.alt}
-                ratio={2 / 3}
-                sizes="(max-width: 720px) 46vw, 30vw"
+                ratio={440 / 663}
+                sizes="(max-width: 720px) 92vw, 30vw"
               />
             </div>
           ))}
         </div>
       </section>
 
-      <section className="band band--cream">
+      <section className="band band--cream about-rest">
         <div className="shell founders">
           {founders.map((founder) => (
-            <section className="founder" key={founder.name} data-reveal>
-              <h2>
-                {founder.name} · {founder.role}
-              </h2>
-              {founder.bio.map((paragraph) => (
-                <p key={paragraph.slice(0, 24)}>{paragraph}</p>
-              ))}
+            <section className="founder" key={founder.name}>
+              <p>
+                <strong>{founder.name}</strong>, {founder.intro}
+              </p>
+              <p>{founder.body}</p>
             </section>
           ))}
         </div>
 
         <div className="shell about-grid about-grid--two">
-          {rowTwo.map((photo) => (
+          {pair.map((photo) => (
             <div key={photo.id} data-reveal>
               <Art
                 id={photo.id}
                 alt={photo.alt}
-                ratio={3 / 2}
+                ratio={670 / 447}
                 sizes="(max-width: 720px) 92vw, 46vw"
               />
             </div>
           ))}
         </div>
 
-        <div className="cta">
+        <div className="cta about-cta">
           <div className="cta__inner">
-            <h2 className="display cta__title" data-reveal>
-              {cta.about}
-            </h2>
+            <h2 className="display cta__title">{cta.about}</h2>
             <a
               className="btn cta__btn"
               href={site.whatsapp}
               target="_blank"
               rel="noopener noreferrer"
-              data-reveal
             >
               Solicite um orçamento exclusivo
             </a>
