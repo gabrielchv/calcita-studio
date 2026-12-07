@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Art } from "@/components/art";
+import { Lightbox } from "@/components/lightbox";
 import type { Photo } from "@/content/site";
 
 type GalleryProps = {
@@ -14,6 +15,11 @@ type GalleryProps = {
   arrows?: boolean;
   /** Dots: "slides" gives one per image, as the live case carousels do. */
   dots?: false | "slides";
+  /**
+   * Clicking a slide opens it full screen. The live site only does this for the
+   * case carousels on /servicos, so keep it off for the home carousels.
+   */
+  lightbox?: boolean;
   /** How many leading images load eagerly (first paint). */
   priorityCount?: number;
   /** Autoplay interval in ms. 0 disables it. */
@@ -42,6 +48,7 @@ export function Gallery({
   variant = "stage",
   arrows = true,
   dots = false,
+  lightbox = false,
   priorityCount = 0,
   autoplay = 0,
   speed = 500,
@@ -57,6 +64,8 @@ export function Gallery({
   const [dragX, setDragX] = useState(0);
   const [autoplayOn, setAutoplayOn] = useState(autoplay > 0);
   const [inView, setInView] = useState(true);
+  const [warm, setWarm] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   // Trailing clones make the last → first step seamless.
   const clones = Math.max(1, perView);
@@ -96,6 +105,37 @@ export function Gallery({
     return () => io.disconnect();
   }, []);
 
+  /**
+   * Fetch the whole row as the carousel approaches the viewport. A drag moves
+   * the track faster and further than lazy loading anticipates — it can reveal
+   * three or four slides at once — so leaving the tail of the row unfetched is
+   * what makes a long drag look like blank boxes on the right. One screen of
+   * lead time is enough to have every slide decoded before the pointer lands.
+   *
+   * These stay at `fetchPriority: auto`, so they queue behind the page's
+   * preloaded LCP images rather than competing with them. The case rows (the
+   * dot carousels) get the longer lead because they are the page content and
+   * start in the first viewport; the home rows are decorative and keep their
+   * distance so the hero is not crowded on first load.
+   */
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setWarm(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setWarm(true);
+        io.disconnect();
+      },
+      { rootMargin: variant === "case" ? "600px" : "300px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [variant]);
+
   const goTo = useCallback((next: number) => {
     setInstant(false);
     setIndex(next);
@@ -131,25 +171,34 @@ export function Gallery({
 
   // Autoplay.
   useEffect(() => {
-    if (!autoplay || !autoplayOn || dragging) return;
+    if (!autoplay || !autoplayOn || dragging || lightboxIndex !== null) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (!inView || document.hidden) return;
     const id = window.setInterval(nextSlide, autoplay);
     return () => window.clearInterval(id);
-  }, [autoplay, autoplayOn, dragging, inView, nextSlide]);
+  }, [autoplay, autoplayOn, dragging, inView, lightboxIndex, nextSlide]);
 
   const stopAutoplay = useCallback(() => {
     if (autoplay > 0) setAutoplayOn(false);
   }, [autoplay]);
 
-  // Drag / swipe.
+  // Drag / swipe. The pointer is only captured once the gesture is clearly a
+  // drag, so a plain click still reaches the slide (and opens the lightbox),
+  // while a drag that leaves the viewport keeps receiving pointer events.
   const startX = useRef(0);
   const moved = useRef(0);
+  const captured = useRef(false);
+  const suppressClickUntil = useRef(0);
 
   const onPointerDown = (event: React.PointerEvent) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    // Belt and braces: if the pointer beats the warm observer, start fetching
+    // now so the next drag already has the tail of the row.
+    setWarm(true);
     startX.current = event.clientX;
     moved.current = 0;
+    captured.current = false;
+    suppressClickUntil.current = 0;
     setDragging(true);
   };
 
@@ -157,7 +206,21 @@ export function Gallery({
     if (!dragging) return;
     const dx = event.clientX - startX.current;
     moved.current = dx;
-    setDragX(dx);
+
+    if (Math.abs(dx) > 5 && !captured.current) {
+      captured.current = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+
+    // Stop the browser from starting a native image drag or selecting text.
+    if (Math.abs(dx) > 5 && event.cancelable) event.preventDefault();
+
+    // Only the slides that exist can be revealed: the loop has clones after the
+    // last slide but none before the first, so clamp the translation to the
+    // real track instead of letting a long drag pull it into empty space.
+    const rightRoom = index * step;
+    const leftRoom = Math.max(0, (total + clones - perView - index) * step);
+    setDragX(Math.max(-leftRoom, Math.min(rightRoom, dx)));
   };
 
   const endDrag = () => {
@@ -170,6 +233,9 @@ export function Gallery({
       stopAutoplay();
       prevSlide();
     }
+    // A click is dispatched right after pointerup; swallow that one so a drag
+    // that ends on an image never opens its lightbox.
+    if (Math.abs(moved.current) > 5) suppressClickUntil.current = Date.now() + 400;
     setDragging(false);
     setDragX(0);
   };
@@ -196,6 +262,7 @@ export function Gallery({
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
+        onDragStart={(event) => event.preventDefault()}
         onKeyDown={(event) => {
           if (event.key === "ArrowRight") {
             event.preventDefault();
@@ -219,6 +286,47 @@ export function Gallery({
         >
           {slides.map((item, i) => {
             const real = i % total;
+            const image = (
+              <Art
+                id={item.id}
+                alt={i >= total ? "" : item.alt}
+                ratio={variant === "strip" ? "163 / 172" : 1}
+                sizes={
+                  sizes ??
+                  (variant === "strip"
+                    ? "(max-width: 720px) 40vw, 12vw"
+                    : "(max-width: 720px) 100vw, (max-width: 900px) 78vw, 33vw")
+                }
+                priority={i < priorityCount}
+                eager={warm}
+                placeholder
+                className="gallery__image"
+                draggable={false}
+              />
+            );
+
+            if (lightbox) {
+              return (
+                <button
+                  type="button"
+                  key={`${item.id}-${i}`}
+                  className="gallery__slide gallery__slide--zoom"
+                  data-slide
+                  tabIndex={i >= total ? -1 : undefined}
+                  aria-hidden={i >= total ? true : undefined}
+                  aria-label={`Ampliar imagem ${real + 1} de ${total}: ${item.alt}`}
+                  onClick={() => {
+                    // The click that ends a drag is not a request to enlarge.
+                    if (Date.now() < suppressClickUntil.current) return;
+                    stopAutoplay();
+                    setLightboxIndex(real);
+                  }}
+                >
+                  {image}
+                </button>
+              );
+            }
+
             return (
               <figure
                 className="gallery__slide"
@@ -228,19 +336,7 @@ export function Gallery({
                 aria-roledescription="slide"
                 aria-label={`${real + 1} de ${total}`}
               >
-                <Art
-                  id={item.id}
-                  alt={i >= total ? "" : item.alt}
-                  ratio={variant === "strip" ? "163 / 172" : 1}
-                  sizes={
-                    sizes ??
-                    (variant === "strip"
-                      ? "(max-width: 720px) 40vw, 12vw"
-                      : "(max-width: 720px) 100vw, (max-width: 900px) 78vw, 33vw")
-                  }
-                  priority={i < priorityCount}
-                  className="gallery__image"
-                />
+                {image}
               </figure>
             );
           })}
@@ -275,13 +371,15 @@ export function Gallery({
       )}
 
       {dots === "slides" && total > 1 && (
-        <div className="gallery__dots" role="tablist" aria-label="Imagens">
+        <div className="gallery__dots" role="group" aria-label="Imagens">
           {items.map((item, i) => (
             <button
               key={`${item.id}-${i}`}
               type="button"
-              role="tab"
-              aria-selected={i === current}
+              // A plain button with `aria-current`, not a tab: there are no
+              // tabpanels here and arrow keys already move the carousel, so
+              // the tab roles would promise behaviour this does not have.
+              aria-current={i === current ? "true" : undefined}
               aria-label={`Imagem ${i + 1} de ${total}`}
               className="gallery__dot"
               onClick={() => {
@@ -296,6 +394,16 @@ export function Gallery({
       <p className="sr-only" aria-live="polite">
         {`Imagem ${current + 1} de ${total}`}
       </p>
+
+      {lightbox && (
+        <Lightbox
+          photos={items}
+          index={lightboxIndex}
+          onIndexChange={setLightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+          label={`${label} — imagem ampliada`}
+        />
+      )}
 
       {caption && <p className="gallery__caption">{caption}</p>}
     </div>

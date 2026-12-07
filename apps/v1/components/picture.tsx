@@ -10,6 +10,16 @@ type PictureProps = {
   focus?: string;
   contain?: boolean;
   plain?: boolean;
+  /** Off inside drag surfaces (carousels) and click-to-enlarge buttons. */
+  draggable?: boolean;
+  /**
+   * Fetch even while off screen, without claiming LCP priority. Carousels use
+   * this to warm the whole row before a drag can reveal an unfetched slide.
+   */
+  eager?: boolean;
+  /** Paint the image's average colour behind it, so a slide still in flight
+      reads as a photo rather than a gap. */
+  placeholder?: boolean;
 };
 
 /**
@@ -31,6 +41,9 @@ export function Picture({
   focus,
   contain = false,
   plain = false,
+  draggable = true,
+  eager = false,
+  placeholder = false,
 }: PictureProps) {
   const aspect = ratio ?? source.ratio;
 
@@ -41,6 +54,7 @@ export function Picture({
         .join(" ")}
       style={{
         aspectRatio: plain ? undefined : String(aspect),
+        ...(placeholder ? { backgroundColor: source.color } : {}),
         ...(focus ? ({ "--art-focus": focus } as React.CSSProperties) : {}),
       }}
     >
@@ -52,9 +66,10 @@ export function Picture({
           alt={alt}
           width={source.width}
           height={source.height}
-          loading={priority ? "eager" : "lazy"}
+          loading={priority || eager ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : "auto"}
           decoding={priority ? "sync" : "async"}
+          draggable={draggable}
         />
       </picture>
     </div>

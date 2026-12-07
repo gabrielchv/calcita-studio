@@ -18,6 +18,16 @@ type ArtProps = {
   contain?: boolean;
   /** Skip the aspect-ratio box (transparent logos). */
   plain?: boolean;
+  /** Off inside drag surfaces (carousels) and click-to-enlarge buttons. */
+  draggable?: boolean;
+  /**
+   * Fetch even while off screen, without claiming LCP priority. Carousels use
+   * this to warm the whole row before a drag can reveal an unfetched slide.
+   */
+  eager?: boolean;
+  /** Paint the image's average colour behind it, so a slide still in flight
+      reads as a photo rather than a gap. */
+  placeholder?: boolean;
 };
 
 export function Art({ id, ...props }: ArtProps) {

@@ -17,6 +17,13 @@
   --pink: #ffbbaf;
   --terra: #d94931;
   --terra-ink: #a33620;
+  /* Fills that carry white text (buttons): white on --terra is 4.24:1, just
+     under AA, so the fill is a shade deeper while the brand terracotta above
+     stays untouched for borders, accents and large headings. */
+  --terra-fill: #cf432c;
+  /* Terracotta text and borders on the pink header: --terra reaches only
+     2.62:1 there, so small type uses this deeper brick (4.81:1). */
+  --terra-on-pink: #94301b;
   --olive: #60714e;
   --olive-ink: #33472b;
   --gold: #f2a633;
@@ -267,6 +274,12 @@ main {
   isolation: isolate;
 }
 
+/* The skip link focuses `main` (tabindex="-1"); the jump to content is the
+   affordance, so the region itself does not need a focus ring. */
+main:focus {
+  outline: none;
+}
+
 main > * {
   position: relative;
   z-index: 1;
@@ -373,7 +386,7 @@ main > .page-skin {
   padding: 8px 14px;
   border: 0;
   border-radius: 10px;
-  background: var(--terra);
+  background: var(--terra-fill);
   color: #fff;
   font-family: var(--font-display);
   font-size: 22px;
@@ -448,7 +461,8 @@ main > .page-skin {
   font-size: 18px;
   font-weight: 600;
   text-transform: uppercase;
-  color: var(--olive);
+  /* Olive at full brightness is 3.27:1 on pink; the deep olive is 6.25:1. */
+  color: var(--olive-ink);
   text-decoration: none;
   padding-block: 0.4rem;
   border-bottom: 2px solid transparent;
@@ -458,16 +472,17 @@ main > .page-skin {
 .site-nav a:hover,
 .site-nav a[aria-current="page"] {
   border-bottom-color: var(--terra);
-  color: var(--terra-ink);
+  /* --terra-ink is 4.18:1 on pink at 18px; this deeper brick clears AA. */
+  color: var(--terra-on-pink);
 }
 
 .site-header__cta {
   flex: 0 0 auto;
   padding: 8px 16px;
-  border: 2px solid var(--terra);
+  border: 2px solid var(--terra-on-pink);
   border-radius: 8px;
   background: transparent;
-  color: var(--terra);
+  color: var(--terra-on-pink);
   font-family: var(--font-body);
   font-size: 16px;
   font-weight: 500;
@@ -476,7 +491,7 @@ main > .page-skin {
 }
 
 .site-header__cta:hover {
-  background: var(--terra);
+  background: var(--terra-on-pink);
   color: var(--cream);
 }
 
@@ -573,7 +588,8 @@ main > .page-skin {
   font-size: clamp(1.9rem, 8vw, 2.75rem);
   font-weight: 700;
   text-transform: uppercase;
-  color: var(--terra);
+  /* Terracotta is 2.62:1 on pink — below AA even at this size. */
+  color: var(--terra-on-pink);
   text-decoration: none;
 }
 
@@ -603,7 +619,7 @@ main > .page-skin {
   font-size: 16px;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--olive);
+  color: var(--olive-ink);
   text-decoration: none;
 }
 
@@ -710,7 +726,8 @@ main > .page-skin {
   font-size: var(--quote-size);
   line-height: var(--quote-lh);
   letter-spacing: var(--quote-ls);
-  color: var(--terra);
+  /* Terracotta is 3.9:1 on cream; at 16px bold that misses AA. */
+  color: var(--terra-ink);
 }
 
 @media (max-width: 1024px) {
@@ -774,6 +791,32 @@ main > .page-skin {
   flex: 0 0 100%;
   margin: 0;
   user-select: none;
+}
+
+/* Slides become buttons when the lightbox is on; reset the UA chrome. */
+.gallery__slide--zoom {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: inherit;
+  cursor: zoom-in;
+}
+
+.gallery__slide--zoom img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.gallery__slide--zoom:focus-visible {
+  outline: 3px solid var(--terra);
+  outline-offset: 3px;
+}
+
+.gallery[data-dragging="true"] .gallery__slide--zoom {
+  cursor: grabbing;
 }
 
 .gallery__image {
@@ -903,24 +946,44 @@ main > .page-skin {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-start;
-  gap: 9px;
+  /* Each dot is a 24×24 target (WCAG 2.5.8) drawing a 7px dot inside. The
+     negative inline start and block margins keep the row's optical alignment
+     and height identical to the bare 7px dots it replaces. */
+  gap: 0;
+  margin-inline-start: -8.5px;
   padding-block: 18px 0;
 }
 
 .gallery__dot {
-  width: 7px;
-  height: 7px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-block: -8.5px;
   padding: 0;
   border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.gallery__dot::before {
+  content: "";
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: color-mix(in srgb, var(--ink) 30%, transparent);
-  cursor: pointer;
   transition: background 0.2s var(--ease), transform 0.2s var(--ease);
 }
 
-.gallery__dot[aria-selected="true"] {
+.gallery__dot[aria-current="true"]::before {
   background: var(--terra);
   transform: scale(1.35);
+}
+
+.gallery__dot:focus-visible {
+  outline: 2px solid var(--terra-ink);
+  outline-offset: -4px;
+  border-radius: 50%;
 }
 
 .gallery__caption {
@@ -932,6 +995,128 @@ main > .page-skin {
   letter-spacing: 0.042em;
   /* Terracotta at this size on sand would miss AA; the deeper tone keeps it. */
   color: var(--terra-ink);
+}
+
+/* --------------------------------------------------------------------------
+   Lightbox
+
+   Mirrors the Elementor lightbox on the live site: an 80% black overlay, the
+   image contained in the viewport, full-height prev/next zones and a close
+   button. The photograph stands alone — no caption, no counter — so the whole
+   frame is given to the image. Only the case carousels and the two about-page
+   photo rows use it, exactly like the live site.
+   -------------------------------------------------------------------------- */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  color: rgba(237, 237, 237, 0.9);
+}
+
+.lightbox[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox::backdrop {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.lightbox__picture img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: calc(100vw - 160px);
+  /* No caption strip below any more; only the close button needs clearance. */
+  max-height: calc(100vh - 32px);
+  object-fit: contain;
+}
+
+.lightbox__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  /* The side arrows span the full height, so the close button must paint and
+     take clicks above them — otherwise its whole 44×44 area advances slides. */
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lightbox__close {
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+.lightbox__arrow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: min(15vw, 220px);
+  min-width: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-display);
+  font-size: 42px;
+  line-height: 1;
+  cursor: pointer;
+  /* The arrows sit over photographs; the shadow keeps them visible on pale art. */
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+  transition: color 0.2s var(--ease);
+}
+
+.lightbox__close:hover,
+.lightbox__arrow:hover {
+  color: #fff;
+}
+
+.lightbox__close:focus-visible,
+.lightbox__arrow:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: -4px;
+}
+
+.lightbox__arrow--prev {
+  left: 0;
+}
+
+.lightbox__arrow--next {
+  right: 0;
+}
+
+@media (max-width: 720px) {
+  .lightbox__picture img {
+    max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 16px);
+  }
+
+  .lightbox__arrow {
+    width: 44px;
+    font-size: 30px;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -957,7 +1142,7 @@ main > .page-skin {
   line-height: 1;
   letter-spacing: 0.055em;
   text-transform: uppercase;
-  color: var(--terra);
+  color: var(--terra-ink);
   text-align: center;
   margin-inline: auto;
   max-width: 1041px;
@@ -1099,7 +1284,7 @@ main > .page-skin {
   font-weight: 600;
   letter-spacing: 0.055em;
   text-transform: uppercase;
-  color: var(--terra);
+  color: var(--terra-ink);
 }
 
 .cta__title {
@@ -1108,7 +1293,8 @@ main > .page-skin {
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0.036em;
-  color: var(--terra);
+  /* The about-page CTA drops to 16px bold, where 3.9:1 misses AA. */
+  color: var(--terra-ink);
   max-width: 900px;
 }
 
@@ -1179,7 +1365,8 @@ main > .page-skin {
   font-size: var(--tagline-size);
   font-weight: 700;
   line-height: 1.5;
-  color: var(--olive);
+  /* Olive on pink is 3.27:1; the deep olive is 6.25:1. */
+  color: var(--olive-ink);
 }
 
 .site-footer__nav ul {
@@ -1195,7 +1382,7 @@ main > .page-skin {
   font-weight: 600;
   letter-spacing: 0.11em;
   text-transform: uppercase;
-  color: var(--olive);
+  color: var(--olive-ink);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
@@ -1210,7 +1397,7 @@ main > .page-skin {
   display: grid;
   font-family: var(--font-display);
   font-weight: 500;
-  color: var(--olive);
+  color: var(--olive-ink);
 }
 
 .site-footer__contact a {
@@ -1234,7 +1421,7 @@ main > .page-skin {
   margin-top: 52px;
   font-size: var(--legal-size);
   line-height: 1.5;
-  color: var(--olive);
+  color: var(--olive-ink);
 }
 
 @media (max-width: 767px) {
@@ -1465,6 +1652,21 @@ main > .page-skin {
   border-radius: 30px;
 }
 
+.about-photo {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 30px;
+  background: none;
+  cursor: zoom-in;
+}
+
+.about-photo:focus-visible {
+  outline: 3px solid var(--terra);
+  outline-offset: 3px;
+}
+
 .founders {
   display: grid;
   grid-template-columns: 1fr;
@@ -1610,7 +1812,10 @@ main > .page-skin {
 
 .process-card {
   position: relative;
-  background: var(--terra);
+  /* Deep terracotta: the gold titles and cream body copy on the brighter
+     terracotta sit at 2.1:1 and 3.9:1. On this tone they are 3.3:1 (large)
+     and 6.2:1, keeping the gold-on-terracotta pairing of the live site. */
+  background: var(--terra-ink);
   border-radius: 12px 52px;
   padding: 10px 50px 26px;
   color: var(--cream);
@@ -1752,8 +1957,9 @@ main > .page-skin {
   }
 
   .process-card {
-    /* 16px cream on #D94931 is 3.9:1; this tone clears AA. */
-    background: #c2402b;
+    /* Same deep terracotta at this tier, so the 26px gold title (3.3:1) and the
+       16px cream body (6.2:1) both clear AA. */
+    background: var(--terra-ink);
     padding: 10px 50px 26px;
     border-radius: 12px 40px;
   }

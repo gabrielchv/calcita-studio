@@ -34,7 +34,7 @@ export default function HomePage() {
   });
 
   return (
-    <main id="main">
+    <main id="main" tabIndex={-1}>
       <PageSkin texture="clouds" />
       <section className="hero" aria-label="Calcita Studio">
         <Art
@@ -93,11 +93,12 @@ export default function HomePage() {
             {disciplines.map((discipline) => (
               <li className="discipline" key={discipline.slug}>
                 {/* Each card links to its own section on /servicos, as on the
-                    live site (…/servicos/#direcao-de-arte). */}
+                    live site (…/servicos/#direcao-de-arte). No aria-label: it
+                    would replace the visible title and lead, which is the
+                    WCAG 2.5.3 label-in-name failure Lighthouse reports. */}
                 <Link
                   className="discipline__link"
                   href={`/servicos#${discipline.slug}`}
-                  aria-label={`${discipline.title} — ver no portfólio`}
                 >
                   <div className="discipline__media">
                     <Art

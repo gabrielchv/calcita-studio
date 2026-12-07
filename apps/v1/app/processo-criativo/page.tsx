@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function ProcessPage() {
   return (
-    <main id="main">
+    <main id="main" tabIndex={-1}>
       <PageSkin texture="sky" />
       {/* One sky surface behind the intro, the three cards and the closing
           call to action — the live page never breaks to a solid band. */}

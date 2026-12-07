@@ -35,6 +35,7 @@ function CaseBlock({ item }: { item: (typeof cases)[number] }) {
         variant="case"
         arrows={false}
         dots="slides"
+        lightbox
         autoplay={3000}
         speed={700}
         caption={item.summary}
@@ -46,7 +47,7 @@ function CaseBlock({ item }: { item: (typeof cases)[number] }) {
 
 export default function ServicesPage() {
   return (
-    <main id="main">
+    <main id="main" tabIndex={-1}>
       <PageSkin texture="sand" />
       <section className="band" aria-labelledby="services-title">
         <header className="shell page-head">

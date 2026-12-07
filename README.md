@@ -48,6 +48,13 @@ o mesmo script nos dois lados:
 A página de serviços continua sendo a mais pesada porque mostra 46 peças de portfólio;
 cada carrossel carrega só o que está à vista (`loading="lazy"` + `sizes`).
 
+Depois do ajuste de arraste (os carrosséis aquecem a linha inteira quando se
+aproximam da viewport, para que um arraste longo nunca revele um slide que ainda
+não foi baixado), a mesma medição dá **Home 1.222 KB, Serviços 2.974 KB, Sobre nós
+733 KB e Processo criativo 506 KB**. A diferença de ~250 KB em Serviços são os
+slides do fim de cada linha, que antes só apareciam depois de um arraste — e
+apareciam vazios.
+
 ## Fidelidade da v1
 
 Medido na página ao vivo em 390, 768, 1024, 1100, 1440 e 1920 px e reproduzido.
@@ -70,7 +77,23 @@ fluida; a v1 faz o mesmo através de custom properties.
   passo, autoplay de 3000 ms (vitrine e cases) e 1500 ms (tira de miniaturas),
   setas, bolinhas nos cases, arraste e setas do teclado. Pausam fora da tela, com
   a aba oculta e sob `prefers-reduced-motion`; qualquer interação para o autoplay,
-  como no Swiper original.
+  como no Swiper original. O arraste pode começar em cima de uma foto: o drag
+  nativo da imagem é desligado (`draggable="false"` + `dragstart` cancelado) e o
+  ponteiro só é capturado depois que o gesto vira arraste, então um clique
+  continua abrindo o lightbox. Quando o carrossel se aproxima da viewport, a
+  linha inteira passa a `loading="eager"` (prioridade `auto`, atrás das imagens
+  de LCP): um arraste revela três ou quatro slides de uma vez, mais do que o lazy
+  loading prevê, e sem isso o fim da linha aparecia vazio. O deslocamento do
+  arraste também é limitado ao trilho real — o loop tem clones depois do último
+  slide, mas nenhum antes do primeiro.
+- **Lightbox**: clicar numa imagem dos carrosséis de case abre a foto em tela
+  cheia: fundo preto a 80%, setas laterais e fechamento por botão, clique fora ou
+  `Esc`. A foto aparece sozinha — sem legenda e sem contador, ao contrário do
+  Elementor do site; só ficam os controles (✕, ‹, ›). A posição continua sendo
+  anunciada em `aria-live` para leitores de tela. A navegação fica dentro do
+  carrossel clicado. Na página Sobre nós, as três fotos da fileira de retratos e
+  o par de editoriais também abrem; a foto larga do topo não. Os carrosséis da
+  home não abrem lightbox.
 - **Home**: hero 810/972 px sangrando a viewport, frase do manifesto em y=1026,
   botão em 1306, carrossel em 1458, tira de projetos em 2804, CTA em 3196.
   Os quatro cards de disciplina são links para `/servicos#slug`.
@@ -83,9 +106,36 @@ fluida; a v1 faz o mesmo através de custom properties.
   lateral de 50 px e cópia em League Spartan.
 
 Diferenças deliberadas, todas correções e não redesenho: o texto das disciplinas é
-legível (no site atual ele sai creme sobre creme), os textos pequenos passam em
-AA, o botão do cabeçalho está em terracota e as fotos nunca mostram alt antes de
-carregar.
+legível (no site atual ele sai creme sobre creme), o botão do cabeçalho está em
+terracota, as fotos nunca mostram alt antes de carregar, e o que dá para medir
+passa em AA:
+
+- **Contraste em superfícies sólidas** (medido com o Lighthouse): cabeçalho,
+  rodapé, menu mobile, botões, títulos de case e cards do processo criativo.
+  Para isso a paleta ganhou dois tons — `--terra-fill` (#cf432c), porque branco
+  sobre o terracota da marca dá 4.24:1, e `--terra-on-pink` (#94301b), porque o
+  terracota sobre o rosa do cabeçalho dá 2.62:1. O terracota da marca continua
+  igual em bordas, estrelas e títulos grandes. Nenhum matiz novo foi inventado.
+- **Alvos de toque**: as bolinhas dos carrosséis desenham 7 px, mas a área
+  clicável é 24×24 px (WCAG 2.5.8). As margens negativas mantêm a linha com a
+  mesma altura e o mesmo alinhamento óptico das bolinhas do site atual.
+- **Nome acessível**: os cards de disciplina perderam o `aria-label`, que
+  substituía o título e o texto visíveis (WCAG 2.5.3); o link passa a ser nomeado
+  pelo próprio conteúdo. As bolinhas viraram botões com `aria-current`, não
+  `role="tab"` sem tabpanel.
+- **Skip link**: `<main>` tem `tabindex="-1"` e recebe o foco ao acionar “Pular
+  para o conteúdo”.
+
+**O que continua fora do AA, de propósito**: o texto sobre as texturas pintadas
+(papel, areia, nuvens, céu). O Lighthouse não mede esse caso — a textura é uma
+camada separada atrás do conteúdo e a auditoria cai no `background-color` de
+fallback — mas medindo os pixels reais: o manifesto da home fica em **2,4:1**
+(terracota-escuro sobre nuvens; era 1,5:1 com o terracota original), o título de
+Serviços em **2,7:1** (sobre areia), o de Sobre nós em **2,1:1** (sobre papel) e a
+cópia do Processo criativo entre **1,3:1 e 4:1** conforme a nuvem atrás. Escurecer
+a tipografia ajuda (terracota-escuro chega a 4,3:1 na areia) mas não fecha a conta
+em nenhuma das texturas; chegar a AA ali exige um véu atrás do texto ou abandonar
+a textura — decisão de direção de arte, não de código. Está como no site atual.
 
 ## O que mudou na v2
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Art } from "@/components/art";
 import { PageSkin } from "@/components/page-skin";
+import { PhotoRow } from "@/components/photo-row";
 import { aboutPhotos, cta, founders, site } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -16,7 +17,7 @@ export default function AboutPage() {
   const pair = rest.slice(3, 5);
 
   return (
-    <main id="main">
+    <main id="main" tabIndex={-1}>
       <PageSkin texture="paper" />
       <section className="band about-top">
         <header className="shell about-title">
@@ -41,18 +42,13 @@ export default function AboutPage() {
         </div>
 
         {/* Pink ends part-way through this row on the live page. */}
-        <div className="shell about-grid about-grid--split">
-          {row.map((photo) => (
-            <div key={photo.id} data-reveal>
-              <Art
-                id={photo.id}
-                alt={photo.alt}
-                ratio={440 / 663}
-                sizes="(max-width: 720px) 92vw, 30vw"
-              />
-            </div>
-          ))}
-        </div>
+        <PhotoRow
+          photos={row}
+          className="shell about-grid about-grid--split"
+          ratio={440 / 663}
+          sizes="(max-width: 720px) 92vw, 30vw"
+          label="Sobre nós — retratos do estúdio"
+        />
       </section>
 
       <section className="band about-rest">
@@ -67,18 +63,13 @@ export default function AboutPage() {
           ))}
         </div>
 
-        <div className="shell about-grid about-grid--two">
-          {pair.map((photo) => (
-            <div key={photo.id} data-reveal>
-              <Art
-                id={photo.id}
-                alt={photo.alt}
-                ratio={670 / 447}
-                sizes="(max-width: 720px) 92vw, 46vw"
-              />
-            </div>
-          ))}
-        </div>
+        <PhotoRow
+          photos={pair}
+          className="shell about-grid about-grid--two"
+          ratio={670 / 447}
+          sizes="(max-width: 720px) 92vw, 46vw"
+          label="Sobre nós — ensaio no estúdio"
+        />
 
         <div className="cta about-cta">
           <div className="cta__inner">
