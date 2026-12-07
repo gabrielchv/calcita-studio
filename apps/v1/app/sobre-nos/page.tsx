@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { Art } from "@/components/art";
 import { PageSkin } from "@/components/page-skin";
 import { PhotoRow } from "@/components/photo-row";
+import { ZoomablePhoto } from "@/components/zoomable-photo";
 import { aboutPhotos, cta, founders, site } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -45,9 +45,11 @@ export default function AboutPage() {
 
         <div className="shell about-hero">
           <div className="about-hero__media">
-            <Art
-              id={hero.id}
-              alt={hero.alt}
+            {/* The live site leaves this first photo out of its lightbox; here
+                it opens on its own, so every photo on the page is viewable. */}
+            <ZoomablePhoto
+              photo={hero}
+              label="Sobre nós — foto de abertura"
               priority
               ratio={1360 / 902}
               sizes="(max-width: 1440px) 92vw, 1360px"

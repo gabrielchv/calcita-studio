@@ -72,10 +72,24 @@ fluida; a v1 faz o mesmo através de custom properties.
   deixa a página num creme quase branco. Cada textura também tem como
   `background-color` a sua própria cor média, para que uma textura lenta nunca
   apareça como faixa clara.
+- **Sem faixa branca no rodapé em mobile (Android)**: três mecanismos. A camada
+  usa `100lvh` (altura máxima da viewport), então continua cobrindo a tela
+  quando a barra de URL do Chrome recolhe no meio da rolagem — era aí que
+  aparecia a faixa. O `body` trocou `overflow-x: hidden` por `clip`: `hidden`
+  transforma o body em contêiner de rolagem (`overflow-y` vira `auto`), e é
+  contra esse contêiner que alguns motores medem a camada `fixed`. E o
+  `background-color` do `body`/`html` passou a ser a cor média da textura da
+  página, via `:has()`, para que qualquer pixel descoberto (rolagem elástica,
+  atraso de pintura) tenha o tom da textura em vez de creme.
 - **Carrosséis**: trilho em transform com clones para loop contínuo (o último
   passo anima sobre o clone antes de voltar ao início), um slide por
   passo, autoplay de 3000 ms (vitrine e cases) e 1500 ms (tira de miniaturas),
-  setas, bolinhas nos cases, arraste e setas do teclado. Pausam fora da tela, com
+  setas, bolinhas nos cases, arraste e setas do teclado. No mobile a vitrine da
+  home usa **espaçamento 0 entre slides**, como o site original
+  (`image_spacing_custom_mobile: 0`), e o recuo de 10 px passou do `padding` do
+  viewport para `margin` na galeria — padding fica dentro do recorte, então o
+  primeiro pixel do slide seguinte vazava por ele e virava uma emenda na borda.
+  Pausam fora da tela, com
   a aba oculta e sob `prefers-reduced-motion`; qualquer interação para o autoplay,
   como no Swiper original. O arraste pode começar em cima de uma foto: o drag
   nativo da imagem é desligado (`draggable="false"` + `dragstart` cancelado) e o
@@ -91,8 +105,10 @@ fluida; a v1 faz o mesmo através de custom properties.
   `Esc`. A foto aparece sozinha — sem legenda e sem contador, ao contrário do
   Elementor do site; só ficam os controles (✕, ‹, ›). A posição continua sendo
   anunciada em `aria-live` para leitores de tela. A navegação fica dentro do
-  carrossel clicado. Na página Sobre nós, as três fotos da fileira de retratos e
-  o par de editoriais também abrem; a foto larga do topo não. Os carrosséis da
+  carrossel clicado. Na página Sobre nós, **todas as seis fotos** abrem: a foto
+  larga de abertura (sozinha, no visualizador) e depois as três da fileira de
+  retratos e o par de editoriais. O site original deixava a foto de abertura de
+  fora; aqui ela entra porque o pedido era que toda foto amplie. Os carrosséis da
   home não abrem lightbox.
 - **Home**: hero 810/972 px sangrando a viewport, frase do manifesto em y=1026,
   botão em 1306, carrossel em 1458, tira de projetos em 2804, CTA em 3196.
@@ -127,15 +143,22 @@ passa em AA:
   para o conteúdo”.
 
 **O que continua fora do AA, de propósito**: o texto sobre as texturas pintadas
-(papel, areia, nuvens, céu). O Lighthouse não mede esse caso — a textura é uma
-camada separada atrás do conteúdo e a auditoria cai no `background-color` de
-fallback — mas medindo os pixels reais: o manifesto da home fica em **2,4:1**
-(terracota-escuro sobre nuvens; era 1,5:1 com o terracota original), o título de
-Serviços em **2,7:1** (sobre areia), o de Sobre nós em **2,1:1** (sobre papel) e a
-cópia do Processo criativo entre **1,3:1 e 4:1** conforme a nuvem atrás. Escurecer
-a tipografia ajuda (terracota-escuro chega a 4,3:1 na areia) mas não fecha a conta
-em nenhuma das texturas; chegar a AA ali exige um véu atrás do texto ou abandonar
-a textura — decisão de direção de arte, não de código. Está como no site atual.
+(papel, areia, nuvens, céu). Medindo os pixels reais: o manifesto da home fica em
+**2,4:1** (terracota-escuro sobre nuvens; era 1,5:1 com o terracota original), o
+título de Serviços em **2,7:1** (sobre areia), o de Sobre nós em **2,1:1** (sobre
+papel) e a cópia do Processo criativo entre **1,3:1 e 4:1** conforme a nuvem
+trás. Escurecer a tipografia ajuda (terracota-escuro chega a 4,3:1 na areia) mas
+não fecha a conta em nenhuma das texturas; chegar a AA ali exige um véu atrás do
+texto ou abandonar a textura — decisão de direção de arte, não de código. Está
+como no site atual.
+
+O Lighthouse agora reporta isso: desde que o `body` passou a ter a **cor média da
+textura** (e não creme) como fundo de segurança, a auditoria de contraste mede o
+tom real por trás do texto. Por isso a nota de acessibilidade é **96**, não 100,
+nas páginas com texto sobre textura. O 100 anterior era um artefato de medição —
+a auditoria comparava com o creme do `body` enquanto a tela mostrava areia. Com
+um véu atrás do texto, ou tipografia escura nas páginas de areia e papel (que
+chegam a 7,3:1 e 5,6:1), a nota volta a 100 com números honestos.
 
 ## URLs e migração
 

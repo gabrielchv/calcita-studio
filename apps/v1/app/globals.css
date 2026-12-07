@@ -171,7 +171,14 @@ body {
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* `clip` rather than `hidden`: `hidden` makes the body a scroll container
+     (overflow-y flips to auto), and on Android Chrome that container is what a
+     fixed layer gets measured against — which is how a strip of bare canvas
+     could show at the bottom while scrolling. `clip` cuts the overflow without
+     creating a scrollport. `hidden` stays first as the fallback for engines
+     without `clip`. */
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 ::selection {
@@ -234,7 +241,16 @@ body {
 
 .page-skin {
   position: fixed;
-  inset: 0;
+  /* Taller than the *layout* viewport on purpose: on Android the browser's URL
+     bar retracts mid-scroll and the visible area grows. Sizing the layer to
+     `lvh` (largest viewport height) keeps it covering the screen through that
+     transition instead of leaving a bare strip at the bottom. `100vh` is the
+     fallback for engines without `lvh`. */
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  height: 100lvh;
   z-index: 0;
   /* Average colour of the texture below, so a slow or failed texture request
      never shows a pale gap — the surface degrades to its own tone. */
@@ -263,6 +279,31 @@ body {
 .page-skin--sky {
   background-color: #5596d4;
   background-image: url("/media/sky/sky-1707.webp");
+}
+
+/* The canvas behind everything (what a browser paints where no element covers)
+   is the body fill. It is cream by default, which reads as a white strip on
+   the sand, sky and paper pages whenever the fixed layer is briefly short —
+   exactly the reported symptom. Match it to each page's texture instead, so
+   any uncovered pixel is the texture's own tone and the seam is invisible. */
+html:has(.page-skin--paper),
+body:has(.page-skin--paper) {
+  background-color: #e9a797;
+}
+
+html:has(.page-skin--sand),
+body:has(.page-skin--sand) {
+  background-color: #ebca97;
+}
+
+html:has(.page-skin--clouds),
+body:has(.page-skin--clouds) {
+  background-color: #e38786;
+}
+
+html:has(.page-skin--sky),
+body:has(.page-skin--sky) {
+  background-color: #5596d4;
 }
 
 /* The skin is a positioned layer at z-index 0, so every in-flow child of `main`
@@ -831,17 +872,35 @@ main > .page-skin {
 .stage-band {
   padding-bottom: 84px;
 }
+
+/* The 10px inset lives on the gallery, not as padding on the viewport: padding
+   is inside the overflow clip, so with a 0 gap the next slide's first pixels
+   bled into it and read as a seam at the right edge. Margins put the clip at
+   the inset instead, exactly like the live site's 370px carousel in a 390px
+   screen. */
+.gallery--stage {
+  margin-inline: 10px;
+}
+
 .gallery--stage .gallery__viewport {
-  padding-inline: 10px;
+  padding-inline: 0;
 }
 
 .gallery--stage .gallery__track {
   gap: 40px;
 }
 
+/* The live site sets image spacing to 0 on phones; keeping the 40px desktop
+   gap here left a wide blank band between slides as they moved. */
+@media (max-width: 767px) {
+  .gallery--stage .gallery__track {
+    gap: 0;
+  }
+}
+
 @media (min-width: 768px) {
-  .gallery--stage .gallery__viewport {
-    padding-inline: 0;
+  .gallery--stage {
+    margin-inline: 0;
   }
 
   .gallery--stage .gallery__slide {
