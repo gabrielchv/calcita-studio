@@ -890,14 +890,6 @@ main > .page-skin {
   gap: 40px;
 }
 
-/* The live site sets image spacing to 0 on phones; keeping the 40px desktop
-   gap here left a wide blank band between slides as they moved. */
-@media (max-width: 767px) {
-  .gallery--stage .gallery__track {
-    gap: 0;
-  }
-}
-
 @media (min-width: 768px) {
   .gallery--stage {
     margin-inline: 0;
@@ -947,6 +939,23 @@ main > .page-skin {
 @media (min-width: 1025px) {
   .gallery--case .gallery__slide {
     flex-basis: calc((100% - 50px) / 3);
+  }
+}
+
+/* The live site sets image spacing to 0 on phones; that reads as images
+   butting together, and its strip keeps a 40px gap that looks like a hole
+   between thumbnails. On mobile every row gets the same small 10px gap —
+   enough to separate the pictures, small enough not to read as empty space. */
+@media (max-width: 767px) {
+  .gallery--stage .gallery__track,
+  .gallery--strip .gallery__track,
+  .gallery--case .gallery__track {
+    gap: 10px;
+  }
+
+  /* Three thumbnails plus their two 10px gaps still fill the row exactly. */
+  .gallery--strip .gallery__slide {
+    flex-basis: calc((100% - 20px) / 3);
   }
 }
 

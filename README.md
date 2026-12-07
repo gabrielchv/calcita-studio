@@ -84,11 +84,17 @@ fluida; a v1 faz o mesmo através de custom properties.
 - **Carrosséis**: trilho em transform com clones para loop contínuo (o último
   passo anima sobre o clone antes de voltar ao início), um slide por
   passo, autoplay de 3000 ms (vitrine e cases) e 1500 ms (tira de miniaturas),
-  setas, bolinhas nos cases, arraste e setas do teclado. No mobile a vitrine da
-  home usa **espaçamento 0 entre slides**, como o site original
-  (`image_spacing_custom_mobile: 0`), e o recuo de 10 px passou do `padding` do
-  viewport para `margin` na galeria — padding fica dentro do recorte, então o
-  primeiro pixel do slide seguinte vazava por ele e virava uma emenda na borda.
+  setas, bolinhas nos cases, arraste e setas do teclado. No mobile **os três
+  carrosséis usam 10 px entre slides** — a vitrine, a tira de miniaturas e os
+  casos. O site original usa 0 na vitrine (as imagens se encostam) e 40 px na
+  tira de miniaturas, onde o vão entre uma foto de 83 px e a próxima parecia
+  um buraco; 10 px separa sem virar espaço vazio. A tira recalcula a base do
+  slide (`(100% - 20px) / 3`) para três miniaturas e dois vãos continuarem
+  preenchendo a linha exata. Nas telas maiores valem os valores de sempre: 40 px
+  na vitrine e na tira, 25 px nos casos. O recuo de 10 px da vitrine passou do
+  `padding` do viewport para `margin` na galeria — padding fica dentro do
+  recorte, então o primeiro pixel do slide seguinte vazava por ele e virava uma
+  emenda na borda.
   Pausam fora da tela, com
   a aba oculta e sob `prefers-reduced-motion`; qualquer interação para o autoplay,
   como no Swiper original. O arraste pode começar em cima de uma foto: o drag
@@ -120,6 +126,12 @@ fluida; a v1 faz o mesmo através de custom properties.
   justificadas, CTA final menor.
 - **Processo criativo**: um único fundo de céu do começo ao fim, cards 365 px com
   lateral de 50 px e cópia em League Spartan.
+- **Favicon**: o mesmo do site original — o recorte quadrado central do logotipo
+  horizontal, que é o que o WordPress gera como ícone de aba. O arquivo é
+  gerado a partir do próprio asset do repositório
+  (`apps/v1/public/media/logo-horizontal/logo-horizontal-2065.webp`) e servido
+  em 512 px como PNG paleta (13 KB). O `apple-icon` leva o mesmo recorte sobre o
+  creme da marca, porque o iOS ignora transparência e a renderiza preta.
 
 Diferenças deliberadas, todas correções e não redesenho: o texto das disciplinas é
 legível (no site atual ele sai creme sobre creme), o botão do cabeçalho está em
