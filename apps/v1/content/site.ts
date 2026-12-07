@@ -17,9 +17,9 @@ export const site = {
 } as const;
 
 export const nav = [
-  { href: "/sobre-nos", label: "Sobre nós" },
-  { href: "/servicos", label: "Serviços" },
-  { href: "/processo-criativo", label: "Processo criativo" },
+  { href: "/sobre-nos/", label: "Sobre nós" },
+  { href: "/servicos/", label: "Serviços" },
+  { href: "/processo-criativo/", label: "Processo criativo" },
 ] as const;
 
 export const manifesto =

@@ -9,7 +9,26 @@ export const metadata: Metadata = {
   title: "Serviços e portfólio",
   description:
     "Projetos de identidade visual, ilustração, estamparia e campanhas da Calcita Studio, além das quatro frentes de trabalho do estúdio.",
-  alternates: { canonical: "/servicos" },
+  alternates: { canonical: "/servicos/" },
+  // Without this each page inherits the home page's og:* values, so a
+  // shared /servicos/ link showed the homepage title and og:url.
+  openGraph: {
+    url: "/servicos/",
+    title: "Serviços e portfólio — Calcita Studio",
+    description:
+      "Projetos de identidade visual, ilustração, estamparia e campanhas da Calcita Studio, além das quatro frentes de trabalho do estúdio.",
+    siteName: "Calcita Studio",
+    locale: "pt_BR",
+    type: "website",
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Calcita Studio" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/og.jpg"],
+    title: "Serviços e portfólio — Calcita Studio",
+    description:
+      "Projetos de identidade visual, ilustração, estamparia e campanhas da Calcita Studio, além das quatro frentes de trabalho do estúdio.",
+  },
 };
 
 /**
@@ -101,7 +120,7 @@ export default function ServicesPage() {
             <h2 id="work-title" className="cta__title">
               {cta.process}
             </h2>
-            <Link className="btn cta__btn" href="/processo-criativo">
+            <Link className="btn cta__btn" href="/processo-criativo/">
               Processo criativo
             </Link>
           </div>

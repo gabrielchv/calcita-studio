@@ -19,7 +19,7 @@ export default function NotFound() {
           <Link className="btn" href="/">
             Voltar ao início
           </Link>
-          <Link className="btn btn--outline" href="/servicos">
+          <Link className="btn btn--outline" href="/servicos/">
             Ver portfólio
           </Link>
         </div>

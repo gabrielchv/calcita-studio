@@ -137,6 +137,29 @@ a tipografia ajuda (terracota-escuro chega a 4,3:1 na areia) mas não fecha a co
 em nenhuma das texturas; chegar a AA ali exige um véu atrás do texto ou abandonar
 a textura — decisão de direção de arte, não de código. Está como no site atual.
 
+## URLs e migração
+
+A v1 usa **exatamente a mesma forma de URL do site atual**, para que trocar o
+domínio não reescreva nenhum endereço já indexado:
+
+- `trailingSlash: true` no `next.config.ts`. As páginas canônicas são as mesmas
+do WordPress: `/`, `/servicos/`, `/sobre-nos/`, `/processo-criativo/`.
+- O caminho sem barra responde **308 permanente** para a versão com barra — é o
+  que o Next emite para essa normalização e o Google trata igual a um 301.
+  Só 301 explícito no `redirects()` não funciona aqui: o Next normaliza a barra
+  antes, e o redirect acabaria apontando para si mesmo.
+- Canonical, `og:url`, sitemap e todos os links internos já saem com a barra
+  final, então não há salto de redirect para quem é rastreado.
+- Âncoras seguem o formato do original: `/servicos/#direcao-de-arte`.
+- Sobras do WordPress que o sitemap antigo anunciava recebem **301** em vez de
+  404: `/hello-world/` → `/`, `/category/*` → `/`, `/author/*` →
+  `/sobre-nos/`, `/feed/` → `/`, e `/wp-sitemap*.xml` → `/sitemap.xml`
+  (o Search Console pode ter o sitemap antigo cadastrado).
+
+Ao apontar o domínio para a v1, o redirect 308→301 idêntico ao antigo pode ser
+forçado no balanceador (regra de rewrite) se você quiser o código exato que o
+WordPress devolvia; na aplicação ele é 308, que preserva o rank do mesmo jeito.
+
 ## O que mudou na v2
 
 - Portfólio filtrável por disciplina e formato, com página própria por case.

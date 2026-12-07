@@ -9,10 +9,34 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
+  /**
+   * The live site (WordPress) canonicalises with a trailing slash — /servicos/
+   * — and 301s the bare path. Keeping the same shape means every already
+   * indexed URL still resolves to the same path, with no mass redirect of the
+   * whole site the day the domain moves.
+   */
+  trailingSlash: true,
   images: {
     // Artwork ships pre-generated AVIF/WebP through <picture>; next/image is not
     // used so quality stays controlled per asset by scripts/optimize-images.mjs.
     formats: ["image/avif", "image/webp"],
+  },
+  async redirects() {
+    return [
+      // WordPress leftovers the old sitemap advertised. There is no equivalent
+      // page, so send them to the closest one instead of returning a hard 404
+      // and dropping whatever link equity they carry. (`/servicos` → `/servicos/`
+      // is not here on purpose: Next normalises the bare path before redirects
+      // run, so an explicit rule would point at itself.)
+      { source: "/hello-world", destination: "/", statusCode: 301 },
+      { source: "/category/:path*", destination: "/", statusCode: 301 },
+      { source: "/author/:path*", destination: "/sobre-nos/", statusCode: 301 },
+      { source: "/feed", destination: "/", statusCode: 301 },
+      { source: "/feed/:path*", destination: "/", statusCode: 301 },
+      // Search Console may still hold the WordPress sitemap URL.
+      { source: "/wp-sitemap.xml", destination: "/sitemap.xml", statusCode: 301 },
+      { source: "/wp-sitemap-:rest.xml", destination: "/sitemap.xml", statusCode: 301 },
+    ];
   },
   async headers() {
     return [

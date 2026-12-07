@@ -63,7 +63,7 @@ export default function HomePage() {
           <h1 id="manifesto" className="display manifesto__quote">
             “{manifesto}”
           </h1>
-          <Link className="btn" href="/sobre-nos">
+          <Link className="btn" href="/sobre-nos/">
             Sobre nós
           </Link>
         </div>
@@ -98,7 +98,7 @@ export default function HomePage() {
                     WCAG 2.5.3 label-in-name failure Lighthouse reports. */}
                 <Link
                   className="discipline__link"
-                  href={`/servicos#${discipline.slug}`}
+                  href={`/servicos/#${discipline.slug}`}
                 >
                   <div className="discipline__media">
                     <Art
@@ -136,7 +136,7 @@ export default function HomePage() {
           <h2 id="cta-title" className="cta__title">
             {cta.home}
           </h2>
-          <Link className="btn cta__btn" href="/processo-criativo">
+          <Link className="btn cta__btn" href="/processo-criativo/">
             Processo criativo
           </Link>
         </div>

@@ -7,7 +7,26 @@ export const metadata: Metadata = {
   title: "Processo criativo",
   description:
     "Imersão, criação e refinamento: como a Calcita Studio transforma ideias em experiências visuais que impactam e ressoam com autenticidade.",
-  alternates: { canonical: "/processo-criativo" },
+  alternates: { canonical: "/processo-criativo/" },
+  // Without this each page inherits the home page's og:* values, so a
+  // shared /servicos/ link showed the homepage title and og:url.
+  openGraph: {
+    url: "/processo-criativo/",
+    title: "Processo criativo — Calcita Studio",
+    description:
+      "Imersão, criação e refinamento: como a Calcita Studio transforma ideias em experiências visuais que impactam e ressoam com autenticidade.",
+    siteName: "Calcita Studio",
+    locale: "pt_BR",
+    type: "website",
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Calcita Studio" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/og.jpg"],
+    title: "Processo criativo — Calcita Studio",
+    description:
+      "Imersão, criação e refinamento: como a Calcita Studio transforma ideias em experiências visuais que impactam e ressoam com autenticidade.",
+  },
 };
 
 export default function ProcessPage() {

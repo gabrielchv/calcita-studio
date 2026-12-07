@@ -92,7 +92,13 @@ export function SiteHeader() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  aria-current={pathname === item.href ? "page" : undefined}
+                  // `trailingSlash` makes `pathname` end in a slash; compare the
+                  // bare paths so the current page is still marked.
+                  aria-current={
+                    pathname.replace(/\/+$/, "") === item.href.replace(/\/+$/, "")
+                      ? "page"
+                      : undefined
+                  }
                 >
                   {item.label}
                 </Link>

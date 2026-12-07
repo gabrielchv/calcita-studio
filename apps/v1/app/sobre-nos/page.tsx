@@ -8,7 +8,26 @@ export const metadata: Metadata = {
   title: "Sobre nós",
   description:
     "Juliana Rosa e Thais Ileck, artistas visuais e diretoras da Calcita Studio, em Santos. Conheça o estúdio e quem dá vida a esse movimento.",
-  alternates: { canonical: "/sobre-nos" },
+  alternates: { canonical: "/sobre-nos/" },
+  // Without this each page inherits the home page's og:* values, so a
+  // shared /servicos/ link showed the homepage title and og:url.
+  openGraph: {
+    url: "/sobre-nos/",
+    title: "Sobre nós — Calcita Studio",
+    description:
+      "Juliana Rosa e Thais Ileck, artistas visuais e diretoras da Calcita Studio, em Santos. Conheça o estúdio e quem dá vida a esse movimento.",
+    siteName: "Calcita Studio",
+    locale: "pt_BR",
+    type: "website",
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Calcita Studio" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/og.jpg"],
+    title: "Sobre nós — Calcita Studio",
+    description:
+      "Juliana Rosa e Thais Ileck, artistas visuais e diretoras da Calcita Studio, em Santos. Conheça o estúdio e quem dá vida a esse movimento.",
+  },
 };
 
 export default function AboutPage() {
