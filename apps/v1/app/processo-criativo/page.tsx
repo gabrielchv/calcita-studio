@@ -29,7 +29,7 @@ export default function ProcessPage() {
             <ol className="process-steps">
               {processSteps.map((step) => (
                 <li className="process-card" key={step.title} data-reveal>
-                  <Art id="star" alt="" plain sizes="84px" className="process-card__star" />
+                  <Art id={step.icon} alt="" plain sizes="100px" className="process-card__star" />
                   <h2 className="process-card__title">{step.title}</h2>
                   <p>{step.body}</p>
                 </li>

@@ -10,6 +10,10 @@ export const assets = [
   { id: "logo-full", src: "Logo-Principal-original.png", tier: "logo" },
   { id: "logo-horizontal", src: "Logo-Horizontal-original.png", tier: "logo" },
   { id: "star", src: "elementos-58.png", tier: "logo" },
+  // The three process-card decorations, one distinct icon per card.
+  { id: "star-imersao", src: "star-imersao.png", tier: "logo" },
+  { id: "star-criacao", src: "star-criacao.png", tier: "logo" },
+  { id: "star-refinamento", src: "star-refinamento.png", tier: "logo" },
 
   // ---- Textures ----------------------------------------------------------
   { id: "sky", src: "pexels-anastasia-prideina-3093791-7744252.jpg", tier: "texture" },

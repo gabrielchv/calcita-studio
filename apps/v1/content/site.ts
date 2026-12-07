@@ -318,14 +318,17 @@ export const aboutPhotos: Photo[] = [
 export const processSteps = [
   {
     title: "Imersão",
+    icon: "star-imersao" as MediaId,
     body: "Tudo começa com um encontro. A gente mergulha no seu universo para ouvir não só o que você precisa, mas quem você é. É o momento da investigação, onde exercemos nossa sensibilidade e intuição para entender a essência do projeto. Colhemos referências, exploramos caminhos e construímos a base estratégica com intenção e profundidade. Você é parte fundamental da construção conjunta do projeto.",
   },
   {
     title: "Criação",
+    icon: "star-criacao" as MediaId,
     body: "Com o repertório alinhado, abrimos espaço para a experimentação visual. É a hora em que nossa veia artística e ousada assume o controle para dar forma às narrativas. Transformamos conceitos em imagens, vídeos e experiências autênticas que provocam reflexão e geram conexão real. No nosso estúdio, o processo é consciente e cada detalhe é lapidado com profissionalismo e sensibilidade.",
   },
   {
     title: "Refinamento",
+    icon: "star-refinamento" as MediaId,
     body: "Na Calcita, a gente não acredita em fórmulas prontas ou processos engessados. O design e o audiovisual surgem como narrativa, fruto do tempo, da presença e da troca real.",
   },
 ];

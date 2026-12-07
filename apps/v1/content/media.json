@@ -967,6 +967,51 @@
     "original": 26388,
     "served": 8207
   },
+  "star-criacao": {
+    "id": "star-criacao",
+    "tier": "logo",
+    "width": 400,
+    "height": 384,
+    "ratio": 1.0417,
+    "widths": [
+      240,
+      400
+    ],
+    "blur": "data:image/webp;base64,UklGRoIBAABXRUJQVlA4WAoAAAAQAAAAEwAAEgAAQUxQSIcAAAART6CgbRsWF8bdiYiAXs+fFk61bXuSh13do+0RrTSTmWpTkjQuEzT3yOB4j/fHc4jo/wRAzQIGHSBdAGUfOL4sIvlAqoC3HCBSslMOsJSk0KgZPjC8Gi7EP5mvtfXW37BWVu1blJkxA1axpATzpEybikL2L6n4LChyo5bZbF8WgA21X4V5sAAAVlA4INQAAABwBgCdASoUABMAPwFysVIrJqSiqAqpYCAJbACdMzRCvoIqNz6tkzI0DakjyPsqk/BC7eQ1KV643YvL16AA/o1DUEJ8fxNSHE7bcuG9buhe0/Yh9j2ukZoOXv00nUU3tSA//wbCqmFWSU2D02E/HvMbV095tEtO9ho+r3wTHUqL2UtN4rphis90SG8XXZ3XupYhrwVn0ZxAqzYdscleXVZ65ghp6S5JMvmtejgcvH6DUNpn9JS4YWsI+FotFEkXUFLZbmD23bkFzI+lgBSKzo8c8a/AAA==",
+    "color": "#edd4c3",
+    "original": 30017,
+    "served": 8377
+  },
+  "star-imersao": {
+    "id": "star-imersao",
+    "tier": "logo",
+    "width": 330,
+    "height": 376,
+    "ratio": 0.8777,
+    "widths": [
+      240,
+      330
+    ],
+    "blur": "data:image/webp;base64,UklGRsIBAABXRUJQVlA4WAoAAAAQAAAAEwAAFgAAQUxQSJoAAAART6CmkRQ4eiKOHyroiIiA75B/YYBiW9uy6qDZrbnN4l80mltz+SpO5Pqt+DNevn8OEf2fAOjgfvO5XVNuF/MWmsNZPmBtYKQUOKpAQ4bQQ37ISIFPGYCnTlLy7SFJXqjtX5KGsJU1DQ/bKUrmx6L/AKGpLQE8JQ3DQEg6ygA4kvchLzBSHUdB4KwgfFSBy8kDoSJwS+K68dgAVlA4IAIBAABwBgCdASoUABcAPwF2s1OrJySiqAgBYCAJbACxHuN5mLksIL/zoD9ZtZA3lMiJgktS8DpidG2sXYM7w+AA/q9uxEQSRXaKslZiAU1fleN5LvlSl3NlsvdLB21Z1X14Ag5lNVn0q7FUNelpzdt8Q723jmPlJzdGGM+1LhlARVghoBUyyfx+WJE3iKTCS0ZD6R4SRyj8UWAuUZCLk798ZEZPpo7kldwAm6gtIlb0ie5G/aIjGp3MxQXwKJxk/g2+hwvHGMUnucnuDyuYS51AhsSys/l16Dw+rlBC3vWUtg3/IjP7ikAu55ANkE/YtZioKV3X/JvZ8lvZLGcbVmI/YPLTAAA=",
+    "color": "#f6d6a7",
+    "original": 18650,
+    "served": 6485
+  },
+  "star-refinamento": {
+    "id": "star-refinamento",
+    "tier": "logo",
+    "width": 400,
+    "height": 372,
+    "ratio": 1.0753,
+    "widths": [
+      240,
+      400
+    ],
+    "blur": "data:image/webp;base64,UklGRsQBAABXRUJQVlA4WAoAAAAQAAAAEwAAEgAAQUxQSIYAAAART6CgbRs2VBL7fxERqNovGzI4sW3bTU56JB1kkDgUOkhcby6o4nqTKFY09Y73f+YQ0f8JwJ4EQFYHnjGwvTmkCoBMIW+5QKpFXxuARPqpZRQkKQCaR8OD5U9m3nGe+tvgaclnHs+1UQHaQ0k9zLvWf565811Y3nWeG8vKoX+zOFB4WMwuAFZQOCAYAQAAMAcAnQEqFAATAD8BdK1SqyajoqgKqWAgCWwAsR6EddesuVBgNtn4gHrVegDeJd5X8oAmagpbTsMYi5gGRmpkc6KAAP5VpsPqsl93oeOQZgNA2l58pbEYsqkXrqSIVeGUuidvt2sFzRMKS70ocvtN6NQXdJPScwWg5C9Qz15JRACHdXP5dzJSHY5pUk7STAx+bng9UgMHDxts0VUKlAmEyCt7Bhst9CTkW0Rv31aGjI/lzr/+Mcv2Gc1fLc7IfiXrbCWtD4Pn7I6tGlyMGAVCaBSj+dUSzTJfCzimfuIZW4OhxCV2+y+rqIWsjFXSUhz5Ge1OwL+/g9Kh0hcuEO/f0Er5HuvqqK+hE6x3Exq/G1Ue3osccDAAAA==",
+    "color": "#e6cfaa",
+    "original": 30899,
+    "served": 9273
+  },
   "studio-table": {
     "id": "studio-table",
     "tier": "photo",
